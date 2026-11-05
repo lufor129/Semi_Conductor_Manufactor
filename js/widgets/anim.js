@@ -27,6 +27,7 @@
     eye: `<path d="M4 20s6-10 16-10 16 10 16 10-6 10-16 10S4 20 4 20z" ${S}/><circle cx="20" cy="20" r="5" ${S}/>`,
     sponge: `<rect x="6" y="12" width="28" height="16" rx="3" ${S}/><circle cx="13" cy="18" r="1.5" ${S}/><circle cx="21" cy="22" r="1.5" ${S}/><circle cx="28" cy="17" r="1.5" ${S}/>`,
     bread: `<path d="M8 30V18a8 6 0 0 1 8-6h8a8 6 0 0 1 8 6v12z" ${S}/><path d="M13 20v4m7-6v4m7-2v4" ${S}/>`,
+    pulse: `<path d="M4 21h8l3-8 5 15 4-11 3 4h9" ${S}/>`,
     target: `<circle cx="20" cy="20" r="13" ${S}/><circle cx="20" cy="20" r="7" ${S}/><circle cx="20" cy="20" r="1.5" ${S}/>`
   };
   U.icon = k => `<svg viewBox="0 0 40 40" aria-hidden="true">${ICON[k] || ICON.chip}</svg>`;

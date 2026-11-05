@@ -608,7 +608,7 @@
         ${U.figHTML('ey-cv', '同一片晶圓，三種檢查', '')}</div>
       ${U.side({
         top: `<div class="card"><h4 style="margin-bottom:6px">三種檢查比一比</h4><table style="width:100%;border-collapse:collapse;font-size:14px;line-height:1.35">${[['', '量測', '檢測', 'WAT'], ['問什麼', '尺寸對不對', '哪裡有缺陷', '電性對不對'], ['什麼時候', '製程中', '製程中', '晶圓做完後'], ['得到', '線寬、膜厚、疊對', '缺陷位置和種類', '電壓、電流、電阻'], ['怎麼看', '抽幾片、量幾個點', '抽片後整片掃', '扎切割道測試結構'], ['工具', '膜厚機、CD-SEM、OCD、疊對機（TEM 當參考）', '光學掃描＋複檢 SEM、電子束', '探針卡＋測試機'], ['接下來', '交給 SPC（統計製程管制）、APC', '推回哪台機台', '放行或回推哪一站']].map((r, i) => `<tr style="border-top:${i ? '1px solid var(--line)' : '0'}">${r.map((x, j) => `<${i && j ? 'td' : 'th'} style="text-align:left;padding:4px 6px;${j === 0 ? 'color:var(--ink-3);font-weight:600;white-space:nowrap' : ''}">${x}</${i && j ? 'td' : 'th'}>`).join('')}</tr>`).join('')}</table></div>
-          <div class="card key"><h4>這一章跟著晶圓走</h4><div style="display:flex;flex-direction:column;gap:4px;font-size:15px;line-height:1.45">${[['製程中', '① 量尺寸 → ② 找缺陷 → ③ SPC、APC'], ['晶圓做完', '④ WAT 量電性，對照尺寸'], ['之後', '⑩ 從設計到量產 → CP、封裝（第三部分）']].map(([t, d]) => `<div style="display:flex;gap:10px;background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:5px 8px"><b style="flex:none;width:4.5em">${t}</b><span>${d}</span></div>`).join('')}</div></div>`,
+          <div class="card key"><h4>這一章跟著晶圓走</h4><div style="display:flex;flex-direction:column;gap:4px;font-size:15px;line-height:1.45">${[['製程中', '① 量尺寸 → ② 找缺陷 → ③ SPC、FDC、APC'], ['晶圓做完', '④ WAT 量電性，對照尺寸'], ['之後', '⑩ 從設計到量產 → CP、封裝（第三部分）']].map(([t, d]) => `<div style="display:flex;gap:10px;background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:5px 8px"><b style="flex:none;width:4.5em">${t}</b><span>${d}</span></div>`).join('')}</div></div>`,
         analogy: { icon: 'eye', t: '比喻', p: '健康檢查：量血壓是量測，照胃鏡找息肉是檢測，抽血化驗是 WAT。' }
       })}</div>`,
     init(el, ctx) {
@@ -696,7 +696,7 @@
 
 切到第三種：WAT，晶圓允收測試。前兩種都在製程中途做；WAT 是整片晶圓做完之後，在晶片之間走道上的測試結構扎針，量電壓、電流、電阻，確認電晶體和導線的電性對。三種是不同的機台，在廠裡常常也是不同的團隊。就像健康檢查：量血壓、量身高是量測，照胃鏡找息肉是檢測，抽血化驗是 WAT。
 
-這一章就跟著一片晶圓走，路線在右邊中間那張卡。製程中：先看第一種檢查，量尺寸的三種工具 TEM、SEM、OCD，以及 OCD 背後的模型；再看第二種，檢測怎麼找缺陷、推回是哪台機台；接著看這些數字每天拿來做什麼，也就是 SPC 和 APC。晶圓做完：用第三種檢查 WAT 量電性，再和量到的尺寸對照。晶圓做完之後，第十章把鏡頭拉遠，看一個新製程怎麼從設計走到量產、良率怎麼爬上去；再來的 CP、封裝，就接到第三部分。`
+這一章就跟著一片晶圓走，路線在右邊中間那張卡。製程中：先看第一種檢查，量尺寸的三種工具 TEM、SEM、OCD，以及 OCD 背後的模型；再看第二種，檢測怎麼找缺陷、推回是哪台機台；接著看這些數字每天拿來做什麼：SPC 判定產品、FDC 直接盯機台、APC 自動修正。晶圓做完：用第三種檢查 WAT 量電性，再和量到的尺寸對照。晶圓做完之後，第十章把鏡頭拉遠，看一個新製程怎麼從設計走到量產、良率怎麼爬上去；再來的 CP、封裝，就接到第三部分。`
   });
 
   /* 量測與檢測（兩頁）：mloop 管制圖判定＋APC；insp 缺陷地圖猜原因 */
@@ -757,12 +757,12 @@
     ['SCRAP', '超出規格（OOS），已經蝕刻下去']
   ];
   const ML_SC = [[0], [0.3], [0.8], [1.6]];
-  // 47、48 共用的分工圖：量測 → SPC（判定有沒有異常，找人處理）→ APC（自動算下一批調多少）→ 機台；on＝這一頁講的那一段
-  const ctlFlow = on => `<div class="minimap" style="flex-wrap:wrap">${[['量測', ''], ['SPC 統計製程管制', '判定機台有沒有變，異常就找人處理'], ['APC 先進製程控制', '自動算出下一批要調多少'], ['機台', '']].map(([n, d], i) => `${i ? '<span class="ar">→</span>' : ''}<span class="nd${i === on ? ' on' : ''}" title="${d}">${n}${d && i === on ? `<small style="font-weight:500;margin-left:8px;opacity:.9">${d}</small>` : ''}</span>`).join('')}</div>`;
+  // SPC、FDC、APC 三頁共用的分工圖：量測 → SPC（看產品）＋ FDC（看機台）→ APC（自動修下一批）→ 機台；on＝這一頁講的那一段
+  const ctlFlow = on => `<div class="minimap" style="flex-wrap:wrap">${[['量測', '', ''], ['SPC', '統計製程管制', '看產品：判定機台有沒有變'], ['FDC', '錯誤偵測與分類', '看機台：每片盯著感測器'], ['APC', '先進製程控制', '修下一批：自動算要調多少'], ['機台', '', '']].map(([n, full, d], i) => `${i ? `<span class="ar">${i === 2 ? '＋' : '→'}</span>` : ''}<span class="nd${i === on ? ' on' : ''}" title="${full ? n + ' ' + full + '：' + d : ''}">${n}${full ? ' ' + (i === on ? full : d.split('：')[0]) : ''}${d && i === on ? `<small style="font-weight:500;margin-left:8px;opacity:.9">${d}</small>` : ''}</span>`).join('')}</div>`;
   A({
     id: 'mloop', part: 2, chap: 9, eyebrow: EY9, minutes: 4.8, short: 'SPC：管制圖與判定',
     title: 'SPC 統計製程管制：量完先判定', en: 'SPC · Statistical Process Control',
-    thesis: '前面量到的數字（線寬、膜厚、疊對，還有每片缺陷數）拿來做什麼？交給 <b>SPC</b>（Statistical Process Control，統計製程管制）：拿數字和<b>三條線</b>比，<b>判定</b>機台有沒有變、這批怎麼處理；自動修正則交給下一頁的 <b>APC</b>。依序按 ①～④ 看一遍。',
+    thesis: '前面量到的數字（線寬、膜厚、疊對，還有每片缺陷數）拿來做什麼？交給 <b>SPC</b>（Statistical Process Control，統計製程管制）：拿數字和<b>三條線</b>比，<b>判定</b>機台有沒有變、這批怎麼處理；直接盯機台的 <b>FDC</b>、自動修正的 <b>APC</b> 在後兩頁。依序按 ①～④ 看一遍。',
     render: () => `<div class="s-body w66">
       <div class="col">${ctlFlow(1)}<div class="controls">${U.seg('ml-sc', ['① 機台很穩', '② 開始漂', '③ 超出管制線', '④ 超出規格'], 0)}</div>
         ${U.figHTML('ml-spc', '蝕刻後線寬的管制圖：每個點是一批晶圓的平均（目標 15.0 nm）', '規則與處置為示意，依各廠規範')}
@@ -847,7 +847,7 @@
     },
     notes: `尺寸和缺陷都看過了。量測每天量出一大堆數字，拿來做什麼？這就是第 47 頁說的顧產線。
 
-先看最上面這條分工圖：量測量完的數字，先交給 SPC，英文 Statistical Process Control，統計製程管制，負責判定機台有沒有變、這批要怎麼處理，有異常就找人處理；再交給 APC，先進製程控制，自動算出下一批要調多少，下一頁講。這一頁先看 SPC。
+先看最上面這條分工圖：量測量完的數字，先交給 SPC，英文 Statistical Process Control，統計製程管制，負責判定機台有沒有變、這批要怎麼處理，有異常就找人處理。旁邊還有 FDC，錯誤偵測與分類，不看產品，直接盯機台的感測器；最後是 APC，先進製程控制，自動算出下一批要調多少。這兩個後兩頁講，這一頁先看 SPC。
 
 SPC 的核心是這張管制圖，每個點是一批晶圓量出來的平均線寬，目標 15 奈米。先看三條線：綠色點線是目標；紅線是規格，是產品能接受多少，超過紅線產品就不合格；橘色虛線是管制線，是看這台機台平常抖多少算出來的，通常取正負三個標準差。所以管制線比規格嚴，它回答的不是「產品好不好」，而是「機台有沒有變」。打個比方：量體溫，37.3 度還不算發燒，這是規格內；但如果你平常都是 36.5，今天突然 37.3，就該注意了，這是超出管制線。
 
@@ -865,7 +865,189 @@ SPC 的核心是這張管制圖，每個點是一批晶圓量出來的平均線�
 
 管制圖上不只放尺寸。檢測掃到的每片缺陷數，也一樣上管制圖：每一站有平常的缺陷基準，叫 baseline；某一批突然暴增，叫 excursion，要馬上扣貨查機台。機台本身每天也要跑一片乾淨的監控片，進機台走一趟再掃一次，看多了幾顆微粒，叫 adder，超線就停機清理。
 
-這一頁的處置都要靠人：工程師看到警報、去查、去調機台。能不能讓系統每批自己修？下一頁就是 APC。`
+這一頁的處置都要靠人：工程師看到警報、去查、去調機台。而且 SPC 有個先天的限制：要等量測量完才知道，又只抽幾片。右下角那行字就是代價：第一次超線之後，機台又跑了好幾批。能不能更早發現？下一頁看直接盯著機台的 FDC。`
+  });
+
+  /* FDC：錯誤偵測與分類——不等量測，直接盯機台的感測器（每片、每秒）；接在 SPC（看產品）之後、APC（自動修）之前 */
+  // 判定表：顏色、名稱、指紋（哪個訊號、怎麼偏）、說明
+  const FD_V = {
+    ok: ['#1f7a4d', '放行', '每個訊號都在灰帶裡', '每個訊號都在灰帶（好晶圓平常的範圍）裡：放行，下一片照常進腔。FDC 每一片都看，不用等量測。'],
+    arc: ['#b3261e', '電弧 → 立刻停機', '功率突然一上一下', '電漿功率突然衝出灰帶：腔體裡打火花（電弧），會打傷晶圓表面、噴出微粒。這片一做完就停機，後面的不進腔，這片扣住送檢測。只靠 SPC 要等整批做完再抽幾片量，這片不一定被抽到。'],
+    drift: ['#a8660a', '冷卻變弱 → 排保養', '溫度一片比一片高', '每一片的溫度線都還在灰帶裡，單看一片看不出來；但最下面「每片一個點」一路往上爬，碰到管制線就預警。這時產品線寬還沒超出管制線，SPC 還看不到：先排保養，還沒壞就先修。'],
+    leak: ['#7a3fd8', '漏氣 → 停機查', '流量和閥門對不上', '流量偏低一點、閥門偏開一點，單看都在灰帶裡。但壓力是固定的：氣體少，閥門應該關小才對。對不上，代表有別的氣體跑進來：漏氣。要把好幾個訊號放在一起看才抓得到。']
+  };
+  const FD_ROWS = ['ok', 'arc', 'drift', 'leak'], FD_KIND = ['ok', 'arc', 'drift', 'leak'];
+  // 蝕刻配方的五個步驟（0–1 是一片晶圓在腔體裡的時間，約 1 分鐘）
+  const FD_STEP = [['穩壓', 0, 0.14], ['點電漿', 0.14, 0.22], ['主蝕刻', 0.22, 0.68], ['過蝕刻', 0.68, 0.86], ['抽氣', 0.86, 1]];
+  const FD_NAME = ['電漿功率', '氣體流量', '閥門開度', '夾盤溫度'], FD_HW = [0.07, 0.06, 0.06, 0.07];
+  A({
+    id: 'fdc', part: 2, chap: 9, eyebrow: EY9, minutes: 4.6, short: 'FDC：直接盯機台的感測器',
+    title: 'FDC 錯誤偵測與分類：不等量測，直接盯機台', en: 'FDC · Fault Detection and Classification',
+    thesis: 'SPC 看的是<b>量到的產品</b>：要等量測、又只抽幾片。<b>FDC</b>（Fault Detection and Classification，錯誤偵測與分類）直接看<b>機台的感測器</b>，每一片、每一秒都記，和<b>平常的範圍</b>比，不對就<b>停機</b>；再從「哪個訊號、怎麼偏」<b>分類</b>出哪裡壞了。依序按 ①～④。',
+    render: () => `<div class="s-body w66">
+      <div class="col">${ctlFlow(2)}<div class="controls">${U.seg('fd-sc', ['① 正常', '② 突然出事', '③ 慢慢漂', '④ 單看都正常'], 0)}</div>
+        ${U.figHTML('fd-cv', '一片晶圓在蝕刻機裡：四個感測器的訊號（灰帶＝好晶圓平常的範圍）', '訊號與原因為示意')}</div>
+      ${U.side({
+        top: `<div class="card key"><h4 style="margin-bottom:8px">分類：哪個訊號、怎麼偏 → 哪裡壞了</h4><div id="fd-lad" style="display:flex;flex-direction:column;gap:4px;margin-bottom:10px">${FD_ROWS.map(k => `<div data-v="${k}" style="display:flex;gap:10px;align-items:baseline;padding:3px 8px;border-radius:6px;border:2px solid transparent;transition:.2s"><b style="min-width:8.6em;color:${FD_V[k][0]}">${FD_V[k][1]}</b><span style="font-size:15px;color:var(--ink-2)">${FD_V[k][2]}</span></div>`).join('')}</div><p id="fd-dd" style="font-size:16px;margin:0"></p></div>`,
+        points: ['<b>偵測</b>：和好晶圓的「平常範圍」比，超出就警報', '<b>分類</b>：哪個訊號、怎麼偏 → 哪個零件壞了', 'SPC 看產品、要等量；FDC 看機台、每片即時'],
+        analogy: { icon: 'pulse', t: '比喻', p: '健康檢查一年一次、要等報告（SPC）；智慧手錶隨時量心跳，一不對馬上提醒，還分得出是哪種不對（FDC）。' }
+      })}</div>`,
+    init(el, ctx) {
+      const { c, w, h } = U.canvas(U.$(el, '#fd-cv'));
+      const D = U.$(el, '#fd-dd'), rows = U.$$(el, '#fd-lad [data-v]');
+      const NW = 25, NS = 160, FA = 6, FL = 7, START = [0, 4, 7, 5], WT = [1.3, 1.3, 0.85, 1.3], LIM_T = 0.05, LIM_P = 0.1;
+      const sm = (t, a, wd) => U.ease(U.clamp((t - a) / wd, 0, 1));
+      // 平常的形狀（0–1）：功率、流量、閥門；溫度由功率加熱、有延遲
+      const base = t => {
+        const pw = 0.72 * sm(t, 0.15, 0.05) - 0.24 * sm(t, 0.68, 0.03) - 0.48 * sm(t, 0.86, 0.02);
+        const fl = 0.62 * sm(t, 0.01, 0.05) - 0.14 * sm(t, 0.68, 0.03) - 0.48 * sm(t, 0.86, 0.03);
+        const vs = 0.3 + 0.35 * fl / 0.62, vv = U.lerp(0.92, vs, sm(t, 0, 0.1)) + (0.92 - vs) * sm(t, 0.87, 0.03);
+        return [pw, fl, vv];
+      };
+      // 產生第 j 片的四條訊號；g＝true 時是沒有雜訊的「平常樣子」
+      const gen = (j, scn, g) => {
+        const r = q => g ? 0.5 : hr(j * 7.3 + q + scn * 0.01);
+        const dp = (r(1) - .5) * 0.04, dT = (r(4) - .5) * 0.03;
+        let f = (r(2) - .5) * 0.07, v = 0.85 * f + (r(3) - .5) * 0.012;
+        if (!g && scn === 3 && j === FL) { f = -0.032; v = 0.034; }         // 漏氣：氣體少一點、閥門卻開大一點
+        const gain = 0.62 * (1 + (!g && scn === 2 ? Math.max(0, j - 3) * 0.016 : 0)); // 冷卻慢慢變弱：同樣功率，溫度一片比一片高
+        const tr = [[], [], [], []]; let T = 0.28 + dT;
+        for (let i = 0; i < NS; i++) {
+          const t = i / (NS - 1), [pw, fw, vv] = base(t), n = q => g ? 0 : (hr(j * 131 + i * 3.1 + q) - .5) * 0.014;
+          const on = sm(t, 0.03, 0.04) * (1 - sm(t, 0.86, 0.03));
+          let P = pw * (1 + dp) + n(1);
+          if (!g && scn === 1 && j === FA) { const a = [0.43, 0.452, 0.478, 0.5, 0.522].findIndex(s => Math.abs(t - s) < 0.006); if (a >= 0) P += (a % 2 ? -1 : 1) * (0.3 - a * 0.03); }
+          T += ((0.28 + dT + gain * pw) - T) * (1 / (NS - 1)) / 0.12;
+          tr[0].push(P); tr[1].push(fw + f * on + n(2)); tr[2].push(vv + v * on + n(3)); tr[3].push(T + n(4) * 0.5);
+        }
+        return tr;
+      };
+      const NOM = gen(0, 0, true);
+      // 灰帶：平常樣子 ± 半寬；步驟切換的地方本來就會晃，放寬一點
+      const HWt = NOM.map((a, s) => a.map((_, i) => FD_HW[s] + 0.3 * Math.abs(a[Math.min(NS - 1, i + 2)] - a[Math.max(0, i - 2)])));
+      const ME = [Math.round(0.3 * NS), Math.round(0.66 * NS)], avg = (a, s) => { let m = 0; for (let i = ME[0]; i < ME[1]; i++) m += a[i] - NOM[s][i]; return m / (ME[1] - ME[0]); };
+      const summ = tr => ({ T: avg(tr[3], 3), F: avg(tr[1], 1), V: avg(tr[2], 2), P: Math.max(...tr[0].map((v, i) => i > 0.2 * NS && i < 0.86 * NS ? Math.abs(v - NOM[0][i]) : 0)) });
+      const isBad = (s, scn, j) => scn === 1 ? s.P > LIM_P : scn === 2 ? s.T > LIM_T : scn === 3 ? Math.abs(s.V - 0.85 * s.F) > 0.03 : false;
+      let sc = 0, W = [], S = [], k = 0, p = 0, halt = -1, lastV = '';
+      const reset = i => { sc = i; W = Array.from({ length: NW }, (_, j) => gen(j, sc)); S = W.map(summ); k = START[sc]; p = 0; halt = -1; };
+      U.onSeg(el, 'fd-sc', reset);
+      ctx.raf((dt, t) => {
+        if (halt < 0) {
+          p += dt / WT[sc];
+          if (p >= 1) {
+            if (isBad(S[k], sc, k)) { halt = k; p = 1; }
+            else { k++; p = 0; if (k >= NW) k = 0; }
+          }
+        }
+        const cur = halt >= 0 ? halt : k, ip = Math.round(U.clamp(p, 0, 1) * (NS - 1));
+        c.clearRect(0, 0, w, h);
+        const kind = halt >= 0 ? FD_KIND[sc] : 'ok', col = FD_V[kind][0];
+        // ---------- 上：蝕刻機＋這一批 25 片 ----------
+        const cx = 6, cy = 8, cw = 150, chh = 66, pwNow = halt >= 0 ? 0 : base(U.clamp(p, 0, 1))[0];
+        c.fillStyle = '#f4f6f9'; c.strokeStyle = '#6a7888'; c.lineWidth = 1.5; U.rrect(c, cx, cy, cw, chh, 8); c.fill(); c.stroke();
+        c.fillStyle = '#9aa8b8'; c.fillRect(cx + 22, cy + 7, cw - 44, 5);                      // 噴頭
+        if (pwNow > 0.05) { const gg = c.createRadialGradient(cx + cw / 2, cy + 32, 4, cx + cw / 2, cy + 32, 52); gg.addColorStop(0, `rgba(157,128,214,${0.75 * pwNow})`); gg.addColorStop(1, 'rgba(157,128,214,0)'); c.fillStyle = gg; c.fillRect(cx + 4, cy + 14, cw - 8, chh - 30); }
+        c.fillStyle = '#5e6770'; c.fillRect(cx + 40, cy + chh - 14, cw - 80, 9);                // 夾盤
+        c.fillStyle = halt >= 0 ? col : '#a9bcd0'; c.fillRect(cx + 44, cy + chh - 18, cw - 88, 4); // 晶圓
+        c.fillStyle = '#9aa8b8'; c.fillRect(cx + cw - 2, cy + chh - 22, 10, 12);                // 抽氣口與閥門
+        const hot = { arc: 0, leak: 1, drift: 3 }[kind];
+        [['功率', cx + 8, cy + 30, 0], ['氣體', cx + cw / 2 - 12, cy + 27, 1], ['閥門', cx + cw - 30, cy + chh - 26, 2], ['溫度', cx + 8, cy + chh - 6, 3]].forEach(([n, x, y, s]) => U.txt(c, n, x, y, { size: 12, w: 700, color: s === hot || (kind === 'leak' && s === 2) ? col : '#3e4b5b' }));
+        const qx0 = 182, qx1 = w - 8, qs = (qx1 - qx0) / NW, qr = Math.min(10, qs * 0.34), qy = 36;
+        U.txt(c, '這一批 25 片：一片接一片進同一個腔體', qx0, 16, { size: 13, color: '#6a7888' });
+        for (let j = 0; j < NW; j++) {
+          const x = qx0 + (j + 0.5) * qs;
+          if (j === halt) { U.dot(c, x, qy, qr + 1, col); U.txt(c, '!', x, qy + 5, { align: 'center', size: 14, w: 800, color: '#fff' }); }
+          else if (halt >= 0 && j > halt) { c.strokeStyle = '#b8c2cd'; c.setLineDash([3, 3]); c.lineWidth = 1.5; c.beginPath(); c.arc(x, qy, qr, 0, 7); c.stroke(); c.setLineDash([]); }
+          else if (j < cur) U.dot(c, x, qy, qr, '#7fa6e8');
+          else if (j === cur) { U.dot(c, x, qy, qr, '#fff'); c.strokeStyle = '#e8590c'; c.lineWidth = 2.5; c.beginPath(); c.arc(x, qy, qr + Math.sin(t * 6), 0, 7); c.stroke(); }
+          else { c.strokeStyle = '#c3ccd6'; c.lineWidth = 1.5; c.beginPath(); c.arc(x, qy, qr, 0, 7); c.stroke(); }
+        }
+        const st = halt < 0 ? `第 ${cur + 1} 片在腔體裡：FDC 一邊做、一邊看` :
+          sc === 1 ? `第 ${halt + 1} 片：功率衝出灰帶 → 停機，第 ${halt + 2}～25 片先不進腔` :
+          sc === 2 ? `第 ${halt + 1} 片：溫度碰到管制線 → 預警，排保養（產品還沒壞）` :
+          `第 ${halt + 1} 片：兩個訊號對不上 → 停機查漏氣`;
+        U.txt(c, st, qx0, 70, { size: 15, w: 700, color: halt < 0 ? '#17202b' : col });
+        // ---------- 中：四個感測器的訊號 ----------
+        const BOT = 150, gx = 92, gw = w - gx - 10, ty = 88, th = h - ty - BOT - 14, ph = (th - 22) / 4 - 6;
+        const X = i => gx + i / (NS - 1) * gw;
+        FD_STEP.forEach(([n, a, b], s) => {
+          c.fillStyle = s % 2 ? 'rgba(232,237,243,.55)' : 'rgba(255,255,255,0)'; c.fillRect(gx + a * gw, ty, (b - a) * gw, th);
+          U.txt(c, n, gx + (a + b) / 2 * gw, ty + 14, { align: 'center', size: 13, w: 600, color: '#6a7888' });
+        });
+        for (let s = 0; s < 4; s++) {
+          const py = ty + 22 + s * (ph + 6), Y = v => py + ph - U.clamp((v + 0.06) / 1.08, 0, 1) * ph;
+          U.txt(c, FD_NAME[s], gx - 8, py + ph / 2 + 5, { align: 'right', size: 14, w: 700, color: s === hot || (kind === 'leak' && s === 2) ? col : '#17202b' });
+          c.strokeStyle = '#e1e7ee'; c.lineWidth = 1; c.beginPath(); c.moveTo(gx, py + ph); c.lineTo(gx + gw, py + ph); c.stroke();
+          // 灰帶
+          c.fillStyle = 'rgba(120,135,150,.17)'; c.beginPath();
+          for (let i = 0; i < NS; i++) c.lineTo(X(i), Y(NOM[s][i] + HWt[s][i]));
+          for (let i = NS - 1; i >= 0; i--) c.lineTo(X(i), Y(NOM[s][i] - HWt[s][i]));
+          c.fill();
+          // 前幾片（淡灰）
+          c.strokeStyle = '#b8c2cd'; c.lineWidth = 1.2;
+          for (let j = Math.max(0, cur - 3); j < cur; j++) { c.beginPath(); W[j][s].forEach((v, i) => i ? c.lineTo(X(i), Y(v)) : c.moveTo(X(i), Y(v))); c.stroke(); }
+          // 這一片：畫到目前的時間；超出灰帶的部分畫紅
+          const a = W[cur][s];
+          for (let i = 1; i <= ip; i++) {
+            const out = Math.abs(a[i] - NOM[s][i]) > HWt[s][i] || Math.abs(a[i - 1] - NOM[s][i - 1]) > HWt[s][i - 1];
+            c.strokeStyle = out ? '#b3261e' : '#1f4fb5'; c.lineWidth = out ? 2.6 : 2; c.beginPath(); c.moveTo(X(i - 1), Y(a[i - 1])); c.lineTo(X(i), Y(a[i])); c.stroke();
+          }
+          if (s === 0 && sc === 1 && cur === FA && ip > 0.45 * NS) U.tag(c, '突然一上一下：電弧', X(0.53 * NS) + 8, py + 16, { size: 13, color: '#b3261e' });
+        }
+        if (halt < 0) { c.strokeStyle = '#e8590c'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(X(ip), ty + 18); c.lineTo(X(ip), ty + th); c.stroke(); }
+        U.txt(c, '一片在腔體裡的時間（約 1 分鐘）→', gx + gw, ty + th + 12, { align: 'right', size: 12, color: '#6a7888' });
+        // ---------- 下：每片一個點（①②③）／兩個訊號一起看（④） ----------
+        const by = h - BOT + 6, bh = BOT - 30, done = halt >= 0 ? halt + 1 : cur;
+        if (sc < 3) {
+          const key = sc === 1 ? 'P' : 'T', lim = sc === 1 ? LIM_P : LIM_T, lo = sc === 1 ? 0 : -0.09, hi = sc === 1 ? 0.36 : 0.09;
+          const XX = j => gx + (j + 0.5) / NW * gw, YY = v => by + bh - (U.clamp(v, lo, hi) - lo) / (hi - lo) * bh;
+          U.txt(c, sc === 1 ? '每片一個點：電漿功率最大跳了多少' : '每片一個點：主蝕刻那段的平均溫度（和平常差多少）', gx, by - 6, { size: 13, w: 700, color: '#3e4b5b' });
+          c.fillStyle = 'rgba(31,122,77,.07)'; c.fillRect(gx, YY(lim), gw, (sc === 1 ? YY(0) : YY(-lim)) - YY(lim));
+          const hl = (v, colr, dash, lab) => { c.strokeStyle = colr; c.lineWidth = 1.6; c.setLineDash(dash); c.beginPath(); c.moveTo(gx, YY(v)); c.lineTo(gx + gw, YY(v)); c.stroke(); c.setLineDash([]); if (lab) U.txt(c, lab, gx - 8, YY(v) + 4, { align: 'right', size: 12, w: 600, color: colr }); };
+          hl(lim, '#d08a1e', [7, 5], '管制線'); if (sc !== 1) { hl(-lim, '#d08a1e', [7, 5], '管制線'); hl(0, '#1f7a4d', [2, 4], '平常'); } else hl(0, '#9aa8b8', [], '0');
+          for (let j = 0; j < done; j++) U.dot(c, XX(j), YY(S[j][key]), j === halt ? 7 : 4.5, j === halt ? col : Math.abs(S[j][key]) > lim ? '#b3261e' : '#1f4fb5');
+          if (sc === 2 && halt >= 0) U.tag(c, '← 一片比一片高，碰到管制線就預警', XX(halt) + 14, YY(S[halt].T) + 5, { size: 13, color: col });
+          if (sc === 1 && halt >= 0) U.tag(c, '← 電弧那一片：一下就衝過管制線', XX(halt) + 14, YY(S[halt].P) + 5, { size: 13, color: col });
+        } else {
+          const R = 0.075, sz = bh + 6, sx = gx, sy = by - 6, SX = v => sx + (v + R) / (2 * R) * sz, SY = v => sy + sz - (v + R) / (2 * R) * sz;
+          c.fillStyle = '#fbfcfd'; c.fillRect(sx, sy, sz, sz); c.strokeStyle = '#d3dbe4'; c.lineWidth = 1; c.strokeRect(sx, sy, sz, sz);
+          // 單看的範圍（長方形）與一起看的範圍（斜斜的橢圓）
+          c.strokeStyle = '#d08a1e'; c.setLineDash([6, 4]); c.lineWidth = 1.5; c.strokeRect(SX(-0.06), SY(0.06), SX(0.06) - SX(-0.06), SY(-0.06) - SY(0.06)); c.setLineDash([]);
+          c.save(); c.translate(SX(0), SY(0)); c.rotate(-Math.atan(0.85)); c.fillStyle = 'rgba(31,122,77,.13)'; c.strokeStyle = '#1f7a4d'; c.lineWidth = 1.5; c.beginPath(); c.ellipse(0, 0, sz * 0.46, sz * 0.085, 0, 0, 7); c.fill(); c.stroke(); c.restore();
+          for (let j = 0; j < done; j++) U.dot(c, SX(S[j].F), SY(S[j].V), j === halt ? 7 : 4, j === halt ? col : '#1f4fb5');
+          U.txt(c, '氣體流量 →', sx + sz, sy + sz + 14, { align: 'right', size: 12, color: '#6a7888' });
+          U.txt(c, '閥門開度 ↑', sx + 4, sy + 14, { size: 12, color: '#6a7888' });
+          const tx = sx + sz + 26;
+          const L = halt < 0 ? [['好晶圓：氣體多一點，閥門就開大一點', '#1f7a4d'], ['（壓力固定，多的氣要抽走），點排成斜斜一條', '#3e4b5b'], ['橘框＝單看的範圍　綠＝一起看的範圍', '#6a7888']] :
+            [['單看流量：在範圍內 ✓', '#1f7a4d'], ['單看閥門：在範圍內 ✓', '#1f7a4d'], ['放在一起：氣變少，閥門卻開更大 ✕', '#b3261e'], ['→ 有別的氣體跑進來：漏氣', col]];
+          L.forEach(([s, colr], q) => U.txt(c, s, tx, sy + 22 + q * 27, { size: 15, w: q >= 2 && halt >= 0 ? 700 : 600, color: colr }));
+          U.txt(c, '比喻：身高 180、體重 45，各自都正常，放在一起不對勁', tx, sy + sz - 2, { size: 13, color: '#6a7888' });
+        }
+        if (kind !== lastV) {
+          lastV = kind; D.textContent = FD_V[kind][3];
+          rows.forEach(r => { const on = r.dataset.v === kind; r.style.opacity = on ? 1 : 0.4; r.style.borderColor = on ? FD_V[kind][0] : 'transparent'; r.style.background = on ? '#fff' : ''; });
+        }
+      });
+    },
+    notes: `上一頁的 SPC 看的是產品：晶圓做完、送去量測、抽幾片量完，數字才進管制圖。還記得上一頁右下角那行字嗎？第一次超線之後，機台又跑了好幾批。量測要時間，又只抽幾片，所以 SPC 一定慢一步。能不能更早？這一頁看 FDC，英文 Fault Detection and Classification，錯誤偵測與分類：不等量測，直接盯機台本身。上面的分工圖現在亮在 FDC。
+
+每台機台身上都有上百個感測器：電漿功率、氣體流量、壓力、閥門開多大、溫度。每一片晶圓在腔體裡的每一秒都會記下來，叫 trace，訊號軌跡。畫面最上面是蝕刻機和這一批 25 片晶圓，一片接一片進同一個腔體。中間是四個感測器的訊號，橫軸是一片晶圓在腔體裡的大約一分鐘，上面標著配方的五個步驟：穩壓、點電漿、主蝕刻、過蝕刻、抽氣。灰色帶子是拿很多片好晶圓的訊號算出來的「平常的範圍」，和上一頁的管制線是同一個想法；切換步驟的地方帶子比較寬，因為那裡本來就會晃。藍線是正在做的這一片，淡灰線是前幾片。
+
+① 正常：每一片的四條線都待在灰帶裡，放行，下一片照常進腔。注意最下面：一片的訊號點太多了，所以廠裡會把每一段算成幾個摘要數字，例如主蝕刻那段的平均溫度，每片一個點，畫成管制圖。這就是把 SPC 用在機台訊號上。
+
+② 突然出事：看電漿功率，第 7 片做到主蝕刻，訊號突然一上一下衝出灰帶，變成紅色。這是腔體裡打火花，叫電弧，會打傷晶圓表面、噴出微粒。FDC 在這片做完幾秒內就知道，機台停下來，後面的晶圓先不進腔；這一片扣住，送去檢測看有沒有受傷。如果只靠 SPC，要等這批做完、送去量測，而且只抽幾片、量幾個點，這片不一定被抽到；就算抽到，線寬也不一定看得出問題，因為電弧傷的是表面、產生的是微粒。這就是 FDC 最大的價值：每一片都看，馬上就看。
+
+③ 慢慢漂：這次每一片的溫度線都還在灰帶裡，單看一片看不出來。但看最下面每片一個點的圖，一路往上爬，碰到管制線就發預警。原因是冷卻慢慢變弱，同樣的電漿功率，溫度一片比一片高。這時候產品的線寬還沒超出管制線，SPC 還看不到；FDC 先預警、排保養，還沒壞就先修。
+
+④ 單看都正常：這一題最難。流量偏低一點、閥門偏開一點，兩條線都還在灰帶裡，一個一個看都過關。但看最下面這張圖：橫軸是流量、縱軸是閥門開多大，好晶圓排成斜斜一條，因為腔體的壓力要固定，氣體進來越多，閥門就要開越大把它抽走。這片偏偏是氣體少、閥門卻開比較大，落在斜線外面，代表有別的氣體跑進來：漏氣。就像一個人身高 180、體重 45 公斤，兩個數字各自都正常，放在一起就不對勁。所以現在的 FDC 會把幾十、幾百個訊號放在一起看，常用統計模型或機器學習來做。
+
+再看 FDC 的第二個字：分類，Classification。右邊這張表就是：哪個訊號、怎麼偏，對到哪裡壞了。功率突然尖峰是電弧，溫度一路爬是冷卻變弱，流量和閥門對不上是漏氣。廠裡會把過去每次出事的訊號形狀存起來，像指紋一樣，下次出現一樣的形狀，就直接告訴工程師該去查哪個零件，省下大量找原因的時間。實際的訊號和原因比畫面上複雜很多，這裡是示意。
+
+FDC 最怕的是誤報。範圍訂太嚴，一天叫幾百次，大家就不理它了；訂太鬆，又漏抓。所以 FDC 的範圍和規則要一直調，機台保養、換零件之後也要重新確認。另外，量測機台自己也有 FDC：光源強度、對焦、平台位置都要盯著，量測機一漂，前面講的所有數字都會跟著錯。
+
+最後提一個延伸：FDC 收的這些感測資料，還可以拿來猜這片量出來會是多少，叫虛擬量測，讓沒被抽到的晶圓也有估計值，再交給下一頁的 APC 用。有些地方會把 FDC 和下一頁的批次修正，合起來叫廣義的 APC；在廠裡聽到 APC，先確認對方指的是哪一個。
+
+SPC 和 FDC 都是在「發現問題」，發現之後要靠人處理。能不能讓系統每批自己修？下一頁就是 APC。`
   });
 
   /* APC：批次對批次的自動修正（回饋＋前饋）；修正力道、量測準不準、調整量的管制 */
@@ -874,12 +1056,12 @@ SPC 的核心是這張管制圖，每個點是一批晶圓量出來的平均線�
     title: 'APC 先進製程控制：自動算出下一批要調多少', en: 'APC · Advanced Process Control',
     thesis: '<b>APC</b>（Advanced Process Control，先進製程控制）把量測接回機台：<b>這批偏多少，下一批就反過來補一部分</b>。補多少是門學問：太保守追不上，太衝會<b>來回震盪</b>；量測不準，APC 會把<b>量錯的數字也當真</b>去調。',
     render: () => `<div class="s-body w66">
-      <div class="col">${ctlFlow(2)}${U.figHTML('ap-cv', '上：APC 迴圈　中：每批的線寬（灰＝沒有 APC）　下：APC 每批調了多少', '')}
+      <div class="col">${ctlFlow(3)}${U.figHTML('ap-cv', '上：APC 迴圈　中：每批的線寬（灰＝沒有 APC）　下：APC 每批調了多少', '')}
         <div class="controls">${U.range('ap-g', '修正力道（這批偏多少，下一批補幾成）', 0, 1.8, 0.05, 0.5, '')}${U.seg('ap-n', ['量測準', '量測不準'], 0)}${U.seg('ap-f', ['前饋 關', '前饋 開'], 0)}</div></div>
       ${U.side({
         top: `<div class="card key"><h4 id="ap-h"></h4><p id="ap-d" style="font-size:16px;margin:0"></p></div>`,
         meters: [['ap-m', '線寬穩定度（比沒有 APC）']],
-        extra: `<div class="card"><h4 style="margin-bottom:6px">SPC 和 APC 怎麼分工</h4><table style="width:100%;border-collapse:collapse;font-size:15px;line-height:1.35">${[['', 'SPC', 'APC'], ['做什麼', '監控：機台有沒有變', '修正：下一批調多少'], ['誰動手', '工程師判定、處置', '系統自動'], ['多快', '看趨勢，超線才動', '每一批都調'], ['怕什麼', '誤報、漏抓', '量不準；把機台問題藏起來']].map((r, i) => `<tr style="border-top:${i ? '1px solid var(--line)' : '0'}">${r.map((x, j) => `<${i && j ? 'td' : 'th'} style="text-align:left;padding:4px 6px;${j === 0 ? 'color:var(--ink-3);font-weight:600;white-space:nowrap' : ''}">${x}</${i && j ? 'td' : 'th'}>`).join('')}</tr>`).join('')}</table></div>`,
+        extra: `<div class="card"><h4 style="margin-bottom:6px">SPC、FDC、APC 怎麼分工</h4><table style="width:100%;border-collapse:collapse;font-size:14px;line-height:1.35">${[['', 'SPC', 'FDC', 'APC'], ['看什麼', '量到的產品（抽樣）', '機台感測器（每片）', '量到的偏差'], ['做什麼', '判定機台有沒有變', '抓這片做得不正常', '算下一批調多少'], ['多快', '量完才知道', '這片做完就知道', '每一批都調'], ['誰動手', '工程師處置', '系統擋片、人再查', '系統自動'], ['怕什麼', '誤報、漏抓', '誤報太多沒人理', '量不準、藏問題']].map((r, i) => `<tr style="border-top:${i ? '1px solid var(--line)' : '0'}">${r.map((x, j) => `<${i && j ? 'td' : 'th'} style="text-align:left;padding:4px 6px;${j === 0 ? 'color:var(--ink-3);font-weight:600;white-space:nowrap' : ''}">${x}</${i && j ? 'td' : 'th'}>`).join('')}</tr>`).join('')}</table></div>`,
         analogy: { icon: 'eye', t: '比喻', p: '開車握方向盤：偏了就輕輕修回來；修太猛，車子左右蛇行；看不清路（量不準），越修越歪。' }
       })}</div>`,
     init(el, ctx) {
@@ -948,13 +1130,13 @@ SPC 的核心是這張管制圖，每個點是一批晶圓量出來的平均線�
         if (full !== lastMsg) { lastMsg = full; H.textContent = full; D.textContent = msg[1]; H.style.color = /剛好/.test(msg[0]) ? '#1f7a4d' : '#a8660a'; }
       });
     },
-    notes: `上一頁的機台一直漂，要靠人發現、處理。這一頁看讓系統每批自己修的方法：APC 是 Advanced Process Control，先進製程控制。上面的分工圖現在亮在 APC 這一段。
+    notes: `前兩頁的 SPC 和 FDC 都在「發現問題」，發現之後要靠人處理。這一頁看讓系統每批自己修的方法：APC 是 Advanced Process Control，先進製程控制。上面的分工圖現在亮在 APC 這一段。
 
-先講它和上一頁 SPC 的分工，看右邊的表。SPC 是監控：判定機台有沒有變，超線或出現趨勢，由工程師判定、處置，它怕的是誤報和漏抓。APC 是修正：每一批都由系統自動調，它怕的是量不準，以及把機台本身的問題藏起來。一個像警報器，一個像自動駕駛，兩個一起用。
+先看右邊的表，三個怎麼分工。SPC 看抽樣量到的產品，判定機台有沒有變，由工程師處置，怕誤報和漏抓。FDC 看每一片的機台感測器，這片做完就知道，嚴重的由系統先擋住下一片、工程師再查，最怕誤報太多沒人理。APC 是修正：每一批都由系統自動調，它怕的是量不準，以及把機台本身的問題藏起來。SPC 和 FDC 像警報器，APC 像自動駕駛，三個一起用。
 
 上面是迴圈：曝光機做完一批，晶圓送去量測機量線寬，量到「這批比目標胖了多少」，交給 APC 電腦。APC 算出下一批的曝光劑量要修多少，再送回曝光機。規則很簡單：下一批的修正，等於這批的修正，再加上「修正力道」乘以這批偏了多少。這種一批一批修的方式，叫批次對批次控制，英文 run-to-run；最常用的算法叫 EWMA，畫面上的修正力道就是它的 λ。
 
-中間是每批的線寬，灰線是沒有 APC 的樣子，也就是上一頁那種一直漂、最後漂出規格的情況；藍線是有 APC 的，點被拉回目標附近。
+中間是每批的線寬，灰線是沒有 APC 的樣子，也就是 SPC 那頁那種一直漂、最後漂出規格的情況；藍線是有 APC 的，點被拉回目標附近。
 
 先玩修正力道。拉到 0，就是沒有修，藍線和灰線一樣。拉到兩三成，太保守，追得慢，線寬總是落後一截。拉到五成左右，剛好，點留在目標附近。拉過十成，也就是補的比偏的還多，下一批就偏到另一邊，開始一上一下；拉到十八成左右，越修越糟，來回震盪，比不修還差。開車握方向盤也是這樣：偏了輕輕修回來，修太猛，車子就蛇行。
 
@@ -1374,7 +1556,7 @@ SPC 和 APC 都建立在一個前提：量到的數字要準，這也是前面�
     ['cmp1', '⑥ 平坦化', '把每一層磨平', '好幾種材料要一起磨到一樣平', 'sand'],
     ['gaaflow', '⑦ 環繞式與導線', '把技術組合起來', '疊千層、挖夾心做出奈米片，再接上十幾層導線', 'bread'],
     ['tcad1', '⑧ 模擬', '電腦裡的虛擬工廠', '先算再做，但一定要拿真實量測來校正', 'chip'],
-    ['eyes', '⑨ 檢測量測', '工廠的三種檢查', '量尺寸、找缺陷，SPC 判定、APC 修正；做完用 WAT 量電性', 'eye'],
+    ['eyes', '⑨ 檢測量測', '工廠的三種檢查', '量尺寸、找缺陷；SPC、FDC 把關，APC 修正；做完用 WAT 量電性', 'eye'],
     ['d2m', '⑩ 從設計到量產', '從設計圖到量產', 'PDK 定規則、下線做光罩；靠 TV 和良率學習爬到量產', 'road']
   ];
   A({
@@ -1390,7 +1572,7 @@ SPC 和 APC 都建立在一個前提：量到的數字要準，這也是前面�
     init(el) { U.$$(el, '[data-go]').forEach(b => b.onclick = () => Deck.goId(b.dataset.go)); },
     notes: `第二部分到這裡結束，用一頁回顧。
 
-微影用光畫圖，光越細畫得越細；蝕刻用電漿挖出又直又深的溝；沉積鋪上薄膜，ALD 一輪一薄層、每個角落都一樣厚；摻雜與磊晶調整矽的導電性、長出晶體，源汲極改成長晶體時就摻好；閘極換成高介電材料，擋住穿牆漏電；平坦化把每一層磨平；第七章把這些技術組合起來：疊千層、挖夾心做出環繞式電晶體，再用中段、後段接上十幾層導線；第八章 TCAD 先在電腦裡模擬，但它太理想，最後要靠第九章：工廠的三種檢查，製程中量測量尺寸、檢測找缺陷，數字交給 SPC 判定、APC 修正；晶圓做完再用 WAT 量電性，合格才送去 CP、封裝；量測工程師做四件事：選工具和量測點、設管制線、判定並回饋機台、量不準時追原因。OCD 最快，但答案來自模型，要定期拿 TEM 對答案。第十章把鏡頭拉遠：設計者照 PDK 畫圖、下線做光罩，新製程靠 TV 和可靠度驗證走到量產，再靠良率學習把缺陷一個個抓掉。
+微影用光畫圖，光越細畫得越細；蝕刻用電漿挖出又直又深的溝；沉積鋪上薄膜，ALD 一輪一薄層、每個角落都一樣厚；摻雜與磊晶調整矽的導電性、長出晶體，源汲極改成長晶體時就摻好；閘極換成高介電材料，擋住穿牆漏電；平坦化把每一層磨平；第七章把這些技術組合起來：疊千層、挖夾心做出環繞式電晶體，再用中段、後段接上十幾層導線；第八章 TCAD 先在電腦裡模擬，但它太理想，最後要靠第九章：工廠的三種檢查，製程中量測量尺寸、檢測找缺陷，數字交給 SPC 判定、機台訊號交給 FDC 盯著、APC 自動修正；晶圓做完再用 WAT 量電性，合格才送去 CP、封裝；量測工程師做四件事：選工具和量測點、設管制線、判定並回饋機台、量不準時追原因。OCD 最快，但答案來自模型，要定期拿 TEM 對答案。第十章把鏡頭拉遠：設計者照 PDK 畫圖、下線做光罩，新製程靠 TV 和可靠度驗證走到量產，再靠良率學習把缺陷一個個抓掉。
 
 記住一句話：鋪一層、畫圖、挖掉、調整、磨平，重複上千步，每一步都要精準到原子，也都要量得到。`
   });

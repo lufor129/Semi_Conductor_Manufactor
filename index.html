@@ -62,9 +62,9 @@
   // OCD 之後補充兩頁：正著算（參數化形狀＋n、k → RCWA → 光譜）、反著查（光譜 → CD，TEM 對答案、參數相關）
   Deck.move('ocdf', 'ocd'); Deck.move('ocdb', 'ocdf');
   // ⑨ 跟著一片晶圓走：三種檢查（eyes）→ 量尺寸（metro → TEM → SEM → OCD → 答案本 → 量到光譜之後）
-  //    → 找缺陷（insp）→ 數字怎麼用（SPC → APC）→ 晶圓做完（WAT① → WAT② → WAT④ 和尺寸對照）
+  //    → 找缺陷（insp）→ 數字怎麼用（SPC 看產品 → FDC 看機台 → APC 自動修）→ 晶圓做完（WAT① → WAT② → WAT④ 和尺寸對照）
   Deck.move('metro', 'eyes'); Deck.move('tem', 'metro'); Deck.move('sem', 'tem'); Deck.move('ocd', 'sem'); Deck.move('ocdf', 'ocd'); Deck.move('ocdb', 'ocdf');
-  Deck.move('insp', 'ocdb'); Deck.move('mloop', 'insp'); Deck.move('apc', 'mloop');
+  Deck.move('insp', 'ocdb'); Deck.move('mloop', 'insp'); Deck.move('fdc', 'mloop'); Deck.move('apc', 'fdc');
   Deck.move('wat', 'apc'); Deck.move('wat2', 'wat'); Deck.move('wat4', 'wat2');
   // 第十章：從設計到量產，接在第九章之後、第二部分小結之前
   Deck.move('d2m', 'wat4'); Deck.move('pdk', 'd2m'); Deck.move('npi', 'pdk'); Deck.move('a14case', 'npi'); Deck.move('yield', 'a14case');
