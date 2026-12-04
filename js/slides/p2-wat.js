@@ -1,5 +1,5 @@
 /* 第二部分 ⑨：WAT 晶圓允收測試（四頁）
-   ① 是什麼：晶圓出廠前的健康檢查（最後一步帶到 CP、FT）　② 量什麼：把電晶體當水龍頭　④ 和線上量測對照（③ 猜謎已拿掉）
+   ① 是什麼：晶圓出廠前的健康檢查（最後一步帶到 CP、FT）　② 量什麼：把電晶體當水龍頭　③ 和 inline 量測對照（②～④ 猜原因）
    頁序：接在 APC 之後，三頁連續，當第九章收尾（index.html） */
 (function () {
   const A = Deck.add.bind(Deck);
@@ -79,7 +79,7 @@
         if (i === 2) U.tag(c, n, mx, sy - 26, { align: 'center', size: 14, color: '#17202b' });
       });
       if (i === 2) {
-        U.txt(c, '測試墊（金色）：探針要扎的地方；這一整組測試結構，廠內叫 test key', sx + sw / 2, sy + sh + 20, { align: 'center', size: 14, w: 700, color: '#8a6a2e' });
+        U.txt(c, '測試墊（金色小方塊）：探針要扎的地方；這一整組測試結構，廠內叫 test key', sx + sw / 2, sy + sh + 20, { align: 'center', size: 14, w: 700, color: '#6b4f1d' });
         U.txt(c, '和晶片裡的電晶體、導線用同一套製程、同時做出來 → 量它，就知道晶片做得對不對', sx + sw / 2, bot - 6, { align: 'center', size: 15, w: 700, color: '#b3541e' });
       } else {
         // 探針卡壓下來，接著讀數一行一行跳出來
@@ -171,7 +171,7 @@
     },
     notes: `【可略】時間緊時，第六步 CP、FT 只唸右邊表格那一行：WAT 管製程、CP 管每一顆、FT 管成品。
 
-製程中的檢查講完了。最後看晶圓做完之後的第三種檢查，也是出廠前的最後一關：WAT，Wafer Acceptance Test，晶圓允收測試。前面的量測和檢測，都是在製程中途看尺寸、找缺陷；WAT 是整片晶圓上千道步驟全部做完之後，直接量「電」，確認做出來的電晶體和導線，電性真的對。
+回到第 47 頁那張路線卡：製程中的檢查走完了，現在到「晶圓做完」。前面量的都是形狀：線多寬、膜多厚、哪裡有缺陷。可是客戶買的是電。形狀全對，電就一定對嗎？不一定，兩頁後就有例子。所以出廠前還有最後一關，也是第三種檢查：WAT，Wafer Acceptance Test，晶圓允收測試。整片晶圓上千道步驟全部做完之後，直接量「電」，確認做出來的電晶體和導線，電性真的對。
 
 一步一步看。第一步，晶圓做完了：前面七章的步驟全部走完，一片晶圓上有幾百顆晶片。
 
@@ -315,7 +315,7 @@
       ctx.raf((dt, t) => {
         c.clearRect(0, 0, w, h);
         const LW = w * 0.6, y0 = 20, H = h - 70;
-        U.txt(c, '比喻：水龍頭', 16, 16, { size: 15, w: 700, color: '#17202b' });
+        U.txt(c, k === 'via' ? '比喻：整棟樓的水管接頭' : '比喻：水龍頭', 16, 16, { size: 15, w: 700, color: '#17202b' });
         if (k === 'via') building(c, 16, y0 + 10, LW - 20, H - 10, t); else faucet(c, 16, y0 + 10, LW - 20, H - 10, k, t);
         c.strokeStyle = '#e3e8ee'; c.lineWidth = 1; c.beginPath(); c.moveTo(LW + 6, 10); c.lineTo(LW + 6, h - 10); c.stroke();
         U.txt(c, '實際：電晶體剖面（示意）', LW + 24, 16, { size: 15, w: 700, color: '#17202b' });
@@ -330,7 +330,7 @@
 
 每一項都有規格範圍。WAT 不合格時，就是看哪幾項超、出現在晶圓哪裡，回推是哪一站出問題：例如 Vt 偏低加上漏電變大，多半是閘極做太細；只有接觸電阻高，是中段接點。
 
-下一頁是第九章最後一頁：把 WAT 量到的電性，和前面 OCD 量到的尺寸放在一起看。`
+六項先記三個：Ion、Rc、Vt。下一頁要靠這三個破案。下一頁是第九章最後一頁：把 WAT 量到的電性，和前面 OCD 量到的尺寸放在一起看，還有三批出問題的晶圓要請大家猜原因。`
   });
 
   /* ---------- ④ 用：測試點與電性模型（示意） ---------- */
@@ -350,23 +350,32 @@
     if (s === 5) { vt += 0.06 * x; ion -= 11 * x; ioff *= Math.pow(10, -0.6 * x); }
     return { cd, vt, ion, ioff, ig, rc, via };
   });
-  /* ---------- ④ 和線上量測對照：尺寸和電性對得上嗎？ ---------- */
+  /* ---------- ③ 和 inline 量測對照：尺寸和電性對得上嗎？②～④ 是猜原因 ---------- */
+  // 猜謎的四個原因（選項順序每題不同，正解位置錯開：② 第 2、③ 第 4、④ 第 1）
+  const WQ_C = ['閘極做太細（尺寸問題）', '接點電阻太高（Rc）', '閘極金屬不均（Vt）', 'OCD 量錯了（量測問題）'];
   const WR = [
-    { s: 0, n: '① 正常', h: '點排成一條線', d: '線寬細一點，電流就大一點，關係正常。這條線本身，就是拿線上量測和 WAT 一起畫出來的。' },
-    { s: 1, n: '② 閘極太細', h: '點沿著線往左上跑：兩邊對得上', d: 'OCD 量到線寬變細，WAT 的電流就跟著變大，正好落在線上 → 問題就是閘極線寬。接著要問：線上量測早就看到線寬偏了，為什麼 SPC 沒攔下來？常見原因：每片只抽幾點、偏最多的外圈沒抽到，或管制線訂得太鬆。' },
-    { s: 2, n: '③ 接點電阻高', h: '線寬正常，電流卻掉到線下方', d: '尺寸量起來都對，電流卻整批偏低 → 不是閘極尺寸的問題，要往尺寸以外找：WAT 的接觸電阻偏高，指向中段接點。' },
-    { s: 5, n: '④ 一邊偏', h: '線寬一樣，電流卻上下散開', d: '每個點的線寬都差不多，電流卻上下散開 → 也不是尺寸的問題。查 WAT 的 Vt 在晶圓上的分布：一邊高一邊低，指向閘極金屬（功函數金屬）厚度或退火不均。' }
+    { s: 0, n: '① 正常', h: '點排成一條線', d: '線寬細一點，電流就大一點，關係正常。這條線本身，就是拿 inline 量測和 WAT 一起畫出來的。接著三批出了問題，先猜原因。' },
+    { s: 1, n: '② 異常批 A', h: '點沿著線往左上跑', ans: 0, opts: [3, 0, 2, 1],
+      hint: '點還貼著那條線，只是往左上跑：OCD 和 WAT 兩台不同的機台，數字對得上。',
+      d: 'OCD 量到線寬變細，WAT 的電流就跟著變大，正好落在線上 → 問題就是閘極線寬。兩台不同的機台對得上，也就不太可能是量錯。接著要問：inline 量測早就看到線寬偏了，為什麼 SPC 沒攔下來？常見原因：每片只抽幾點、偏最多的外圈沒抽到，或管制線訂得太鬆。' },
+    { s: 2, n: '③ 異常批 B', h: '線寬正常，電流卻掉到線下方', ans: 1, opts: [0, 2, 3, 1],
+      hint: '線寬都對，電流卻整批變小：電晶體本身沒事，是電送不進去、出不來嗎？想想水管的接頭。',
+      d: '尺寸量起來都對，電流卻整批偏低 → 不是閘極尺寸的問題，要往尺寸以外找：WAT 的接觸電阻偏高，指向中段接點。' },
+    { s: 5, n: '④ 異常批 C', h: '線寬一樣，電流卻上下散開', ans: 2, opts: [2, 1, 0, 3],
+      hint: '線寬都差不多，電流卻有高有低：如果晶圓一邊高、一邊低，是哪一項在決定「把手要轉多少才出水」？',
+      d: '每個點的線寬都差不多，電流卻上下散開 → 也不是尺寸的問題。查 WAT 的 Vt 在晶圓上的分布：一邊高一邊低，指向閘極金屬（功函數金屬）厚度或退火不均。' }
   ];
   A({
-    id: 'wat4', part: 2, chap: 9, eyebrow: EY, minutes: 3, short: 'WAT④：和線上量測對照',
-    title: 'WAT 和線上量測對照：尺寸和電性對得上嗎？', en: 'Inline Metrology vs WAT',
-    thesis: '每個測試點都有兩個數字：製程中 <b>OCD 量到的線寬</b>，和最後 <b>WAT 量到的電流</b>。正常時兩者排成<b>一條線</b>：線寬細一點，電流大一點。<b>點沿著線跑，問題就是尺寸；點離開這條線，就要往尺寸以外找。</b>',
+    id: 'wat4', part: 2, chap: 9, eyebrow: EY, minutes: 3.5, short: 'WAT③：和 inline 量測對照',
+    title: 'WAT 和 inline 量測對照：尺寸和電性對得上嗎？', en: 'Inline Metrology vs WAT',
+    thesis: '每個測試點都有兩個數字：製程中 <b>OCD 量到的線寬</b>，和最後 <b>WAT 量到的電流</b>。正常時兩者排成<b>一條線</b>：線寬細一點，電流大一點。<b>點沿著線跑，問題就是尺寸；點離開這條線，就要往尺寸以外找。</b>②～④ 是三批出問題的晶圓，先猜原因。',
     render: () => `<div class="s-body w66">
       <div class="col"><div class="controls">${U.seg('w4-s', WR.map(x => x.n), 0)}<button class="btn" type="button" id="w4-rp">↻ 重畫</button></div>
-        ${U.figHTML('w4-cv', '每個點是一個量測位置（累積很多片晶圓）：橫軸＝線上量到的閘極線寬，縱軸＝WAT 量到的開啟電流', '')}</div>
+        ${U.figHTML('w4-cv', '每個點是一個量測位置（累積很多片晶圓）：橫軸＝inline 量到的閘極線寬，縱軸＝WAT 量到的開啟電流', '')}
+        <div class="controls"><span style="font-size:17px;color:var(--ink-2)">猜原因：</span><span id="w4-g" style="display:flex;gap:6px;flex-wrap:wrap"></span><span id="w4-sc" style="margin-left:auto;font-size:16px;color:var(--ink-2)"></span></div></div>
       ${U.side({
         top: `<div class="card key"><h4 id="w4-h" style="text-transform:none;letter-spacing:0;font-family:inherit;font-size:19px;font-weight:700"></h4><p id="w4-d" style="font-size:16px;margin:0"></p></div>`,
-        points: ['<b>沿著線跑</b> → 問題就是尺寸', '<b>尺寸正常、電流離開線</b> → 往尺寸以外找', '廠裡也用這條線，決定線上量測的規格要訂多嚴'],
+        points: ['<b>沿著線跑</b> → 問題就是尺寸', '<b>尺寸正常、電流離開線</b> → 往尺寸以外找', '廠裡也用這條線，決定 inline 量測的規格要訂多嚴'],
         extra: `<div class="card" style="padding:10px 14px"><h4 style="margin-bottom:6px">第九章收尾：量測工程師的四件事</h4><div style="display:grid;grid-template-columns:1fr 1fr;gap:4px 14px;font-size:15.5px;line-height:1.4">${['① 選工具和量測點', '② 設管制線', '③ 判定並回饋機台', '④ 量不準時追原因'].map(x => `<span>${x}</span>`).join('')}</div></div>`,
         analogy: { icon: 'ruler', t: '比喻', p: '體重和跑步成績：體重重一點，通常跑慢一點。體重正常卻跑很慢，就不是體重的問題，要找別的原因，例如腳受傷。' }
       })}</div>`,
@@ -374,8 +383,21 @@
       const { c, w, h } = U.canvas(U.$(el, '#w4-cv'));
       const H = U.$(el, '#w4-h'), D = U.$(el, '#w4-d');
       const N = WS.length, DT = 1.6 / N;
-      let si = 0, pt = 0, data = wCalc(0);
-      U.onSeg(el, 'w4-s', i => { si = i; data = wCalc(WR[i].s); pt = 0; H.textContent = WR[i].h; H.style.color = i ? '#b3261e' : '#1f7a4d'; D.textContent = WR[i].d; });
+      let si = 0, pt = 0, data = wCalc(0), guess = -1;
+      const solved = WR.map(() => false), G = U.$(el, '#w4-g');
+      const setCard = () => {
+        const r = WR[si], ok = guess === r.ans;
+        if (!si) { H.textContent = r.h; H.style.color = '#1f7a4d'; D.textContent = r.d; }
+        else if (guess < 0) { H.textContent = r.h; H.style.color = '#a8660a'; D.textContent = '這是尺寸問題，還是別的？看點的位置，在下面猜猜看。'; }
+        else { H.textContent = ok ? '答對了！' + r.h : '再想想：' + r.h; H.style.color = ok ? '#1f7a4d' : '#b3261e'; D.textContent = ok ? r.d : '提示：' + r.hint; }
+        U.$(el, '#w4-sc').textContent = `已破解 ${solved.filter(Boolean).length} / 3`;
+      };
+      U.onSeg(el, 'w4-s', i => {
+        si = i; data = wCalc(WR[i].s); pt = 0; guess = -1;
+        G.innerHTML = i ? WR[i].opts.map(g => `<button class="btn" type="button" data-g="${g}" style="padding:6px 12px;font-size:16px">${WQ_C[g]}</button>`).join('') : '<span style="font-size:16px;color:var(--ink-3)">先看正常的樣子，再按 ②～④</span>';
+        setCard();
+      });
+      G.addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (!b) return; guess = +b.dataset.g; if (guess === WR[si].ans) solved[si] = true; U.$$(el, '#w4-g button').forEach(x => x.classList.toggle('primary', x === b)); setCard(); });
       U.$(el, '#w4-rp').onclick = () => { pt = 0; };
       ctx.raf(dt => {
         pt += dt; c.clearRect(0, 0, w, h);
@@ -391,7 +413,7 @@
         U.txt(c, '← 線寬細', X(13), y1 + 38, { align: 'center', size: 12, color: '#6a7888' }); U.txt(c, '線寬粗 →', X(16), y1 + 38, { align: 'center', size: 12, color: '#6a7888' });
         for (let v = 80; v <= 120; v += 20) U.txt(c, v + '%', x0 - 8, Y(v) + 5, { align: 'right', size: 13, color: '#6a7888' });
         U.txt(c, '電流大 ↑', x0 - 8, y0 + 4, { align: 'right', size: 12, color: '#6a7888' });
-        U.txt(c, '線上量測：閘極線寬（OCD）', (x0 + x1) / 2, y1 + 38, { align: 'center', size: 14, w: 700, color: '#3e4b5b' });
+        U.txt(c, 'inline 量測：閘極線寬（OCD）', (x0 + x1) / 2, y1 + 38, { align: 'center', size: 14, w: 700, color: '#3e4b5b' });
         U.txt(c, 'WAT：開啟電流', x0 + 8, y0 + 4, { size: 14, w: 700, color: '#3e4b5b' });
         // 點
         let off = 0, n = 0;
@@ -409,18 +431,20 @@
     },
     notes: `第九章最後一頁，把 WAT 和前面的 OCD 放在一起看。每個測試點都有兩個數字：製程中 OCD 量到的閘極線寬，和最後 WAT 量到的開啟電流。橫軸是線寬，縱軸是電流，每個點是一個量測位置，累積了很多片晶圓，還有故意做粗、做細的實驗批，線才畫得出來。
 
-① 正常的時候，點會排成一條線：線寬細一點，電流就大一點。這條線本身，就是廠裡拿線上量測和 WAT 一起畫出來的。
+① 正常的時候，點會排成一條線：線寬細一點，電流就大一點。這條線本身，就是廠裡拿 inline 量測和 WAT 一起畫出來的。
 
-② 閘極太細：點沿著這條線往左上跑，線寬變細、電流變大，兩邊對得上，所以問題就是閘極線寬。接著要問：線上量測早就看到線寬偏了，為什麼 SPC 沒攔下來？常見原因有兩個：線上量測每片只抽幾個點，偏最多的外圈沒抽到；或管制線訂得比電性需要的鬆。所以廠裡會拿這條線，回頭決定線上量測的規格要訂多嚴。
+接下來三批出了問題，玩法和第 54 頁的缺陷地圖一樣：每按一批，先別說答案，問台下「這是尺寸問題，還是別的？是哪一個？」，請大家用圖下面的四個選項猜，猜錯會出提示，猜對才揭曉。
 
-③ 接點電阻高：線寬都正常，電流卻整批掉到線下方。尺寸量起來都對，電流卻不對，就不是尺寸的問題，要往尺寸以外找，WAT 的接觸電阻偏高，指向中段接點。
+② 異常批 A，答案是閘極太細：點沿著這條線往左上跑，線寬變細、電流變大，兩邊對得上，所以問題就是閘極線寬。兩台不同的機台對得上，也就不太可能是 OCD 量錯，這是選項裡的陷阱。接著要問：inline 量測早就看到線寬偏了，為什麼 SPC 沒攔下來？常見原因有兩個：inline 量測每片只抽幾個點，偏最多的外圈沒抽到；或管制線訂得比電性需要的鬆。所以廠裡會拿這條線，回頭決定 inline 量測的規格要訂多嚴。
 
-④ 一邊偏：線寬都差不多，電流卻上下散開，也不是尺寸的問題，查 WAT 的 Vt 在晶圓上的分布，一邊高一邊低。環繞式的通道幾乎不摻雜，Vt 主要由閘極金屬決定，所以指向閘極金屬的厚度或退火不均。
+③ 異常批 B，答案是接點電阻太高：線寬都正常，電流卻整批掉到線下方。尺寸量起來都對，電流卻不對，就不是尺寸的問題，要往尺寸以外找，WAT 的接觸電阻偏高，指向中段接點。
 
-就像體重和跑步成績：體重重一點，通常跑慢一點；體重正常卻跑很慢，就要找別的原因。廠裡也靠這條線決定線上量測的規格要訂多嚴：線寬差多少，電流就會超規格。WAT 量到的電流和漏電，也是第八章 TCAD 校正、以及給晶片設計者用的元件模型的重要資料。數字都是示意。
+④ 異常批 C，答案是閘極金屬不均：線寬都差不多，電流卻上下散開，也不是尺寸的問題，查 WAT 的 Vt 在晶圓上的分布，一邊高一邊低。環繞式的通道幾乎不摻雜，Vt 主要由閘極金屬決定，所以指向閘極金屬的厚度或退火不均。
+
+就像體重和跑步成績：體重重一點，通常跑慢一點；體重正常卻跑很慢，就要找別的原因。廠裡也靠這條線決定 inline 量測的規格要訂多嚴：線寬差多少，電流就會超規格。WAT 量到的電流和漏電，也是第八章 TCAD 校正、以及給晶片設計者用的元件模型的重要資料。數字都是示意。
 
 第九章到這裡。右邊這張小卡把整章收成一句：量測工程師每天做四件事，選工具和量測點、設管制線、判定並回饋機台、量不準時追原因。你們之後的工作，大概就是這四件事的組合。
 
-WAT 合格之後，晶圓送去 CP、切割、封裝，封裝就是第三部分要講的。在那之前，下一章先把鏡頭拉遠：一顆晶片從設計圖到量產的整條路，這些量測數據最後又怎麼變成良率。`
+WAT 合格之後，晶圓會送去 CP、切割、封裝，那是第三部分。不過在那之前，你們量到的這些數字，還會去兩個地方。第一，寫進交給客戶的設計規則和元件模型，叫 PDK：剛剛 WAT 量到的電流，就是元件模型的原料。第二，變成良率。要看懂這兩件事，得把鏡頭拉到廠外，跟著一顆晶片從設計圖走到量產。這就是第十章。`
   });
 })();

@@ -16,7 +16,10 @@
     add(s) { this.slides.push(s); },
     /* 檢查用：同步推進目前頁面的動畫 n 幀（背景分頁時瀏覽器會暫停動畫） */
     tick(n) { for (let k = 0; k < (n || 1); k++) { const t = performance.now() / 1000 + k * 0.05; this._rafs.forEach(f => f(0.05, t)); } },
-    CHAPS, PARTS
+    CHAPS, PARTS,
+    /* 段落小地圖的站點清單：Deck.MAPS[set] = { label, items: [[站 key, 站名], '分組標籤', …] }，各段在自己的投影片檔裡註冊；
+       頁面用 map: { set, at, sub } 指定屬於哪一條、亮哪一站（sub 是亮起那一站旁的小字，可省略）；站名點下去跳到該站第一頁 */
+    MAPS: {}
   };
   window.Deck = Deck;
 
@@ -27,6 +30,13 @@
     if (s.chap) { // 右上角的章節列：亮起目前所在的章，點名稱跳到該章第一頁
       flow = '<div class="miniflow" aria-label="第二部分章節">' + CHAPS.map(([k, n, go]) =>
         `<span class="${k === s.chap ? 'on' : ''}" data-chap="${go}" title="跳到第 ${k} 章">${'①②③④⑤⑥⑦⑧⑨⑩'[k - 1]} ${n}</span>`).join('') + '</div>';
+    } else if (s.map && Deck.MAPS[s.map.set]) { // 段落小地圖（同一個位置、同一個樣式）：亮起目前這一站，點站名跳到該站第一頁
+      const M = Deck.MAPS[s.map.set];
+      flow = `<div class="miniflow smap" aria-label="${M.label || ''}">` + M.items.map(x => {
+        if (typeof x === 'string') return `<b class="grp">${x}</b>`; // 分組標籤，例如「怎麼疊」
+        const [k, n] = x, on = k === s.map.at, to = Deck.slides.find(y => y.map && y.map.set === s.map.set && y.map.at === k);
+        return `<span class="${on ? 'on' : ''}"${to && !on ? ` data-chap="${to.id}" title="跳到：${n}"` : ''}>${n}${on && s.map.sub ? `<small>${s.map.sub}</small>` : ''}</span>`;
+      }).join('') + '</div>';
     }
     return `<header class="s-head">
       <div class="s-eyebrow"><span class="num">${String(i + 1).padStart(2, '0')}</span><span>${esc(s.eyebrow || PARTS[s.part] || '')}</span></div>
@@ -129,6 +139,7 @@
   /* 調整頁序：把 id 那一頁搬到 afterId 那一頁後面 */
   Deck.move = function (id, afterId) {
     const i = Deck.slides.findIndex(s => s.id === id); if (i < 0) return;
+    if (!Deck.slides.some(x => x.id === afterId)) { console.warn('Deck.move：找不到', afterId, '，', id, '維持原位'); return; } // 不然會被搬到第 1 頁
     const [s] = Deck.slides.splice(i, 1);
     const j = Deck.slides.findIndex(x => x.id === afterId);
     Deck.slides.splice(j + 1, 0, s);

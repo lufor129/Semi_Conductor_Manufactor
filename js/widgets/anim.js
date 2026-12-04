@@ -40,12 +40,16 @@
     const v = U.$(el, '#' + id + '-v'); if (v) v.textContent = text ?? '';
   };
 
-  /* 側欄：points（≤3 點短句）、analogy {icon, t, p}、fact {v, d}、meters [[id,label]]、extra（任意 HTML） */
+  /* 「👁 這裡要量什麼」小卡：html 是內文（可含 <b>），id 可省略（要切換顯示時用） */
+  U.measCard = (html, id) => `<div class="card meas"${id ? ` id="${id}"` : ''}><h4>👁 這裡要量什麼</h4><p>${html}</p></div>`;
+
+  /* 側欄：points（≤3 點短句）、analogy {icon, t, p}、fact {v, d}、meters [[id,label]]、extra（任意 HTML）、meas（量測小卡內文，放在比喻卡上面） */
   U.side = o => `<div class="col">
     ${o.top || ''}
     ${o.points ? `<ul class="points simple">${o.points.map(p => `<li>${p}</li>`).join('')}</ul>` : ''}
     ${o.meters ? `<div class="meters">${o.meters.map(m => U.meterHTML(m[0], m[1])).join('')}</div>` : ''}
     ${o.extra || ''}
+    ${o.meas ? U.measCard(o.meas) : ''}
     ${o.fact ? `<div class="fact"><div class="v">${o.fact.v}</div><div class="d">${o.fact.d}</div></div>` : ''}
     ${o.analogy ? `<div class="analogy" style="margin-top:auto"><div class="ic">${U.icon(o.analogy.icon)}</div><div><h4>${o.analogy.t || '比喻'}</h4><p>${o.analogy.p}</p></div></div>` : ''}
   </div>`;

@@ -3,47 +3,84 @@
   const A = Deck.add.bind(Deck);
   const EP = '第三部分 · ① 先進封裝';
 
-  /* ---------- SoIC：台積電的 3D 堆疊 ---------- */
-  const PITCH = [
-    { n: '微凸塊 40 µm', p: 40, y: '2.5D／傳統 3D', c: '#9aa1a9' },
-    { n: 'SoIC 9 µm（2022）', p: 9, y: '2022 年起量產', c: '#c9793b' },
-    { n: 'SoIC 6 µm（2025）', p: 6, y: '2025 年起', c: '#c9793b' },
-    { n: 'SoIC 4.5 µm（2029 目標）', p: 4.5, y: '2029 年目標', c: '#b3541e' }
+  /* ---------- SoIC：台積電的 3D 堆疊（① 回答 3DIC 開頭的快取問題：3D V-Cache ② 三代產品：疊什麼在什麼上）
+     接點密度與間距路線在混合鍵合那頁（pkg3）講，這裡不重複 ---------- */
+  const GEN = [
+    { n: '2022 3D V-Cache', y: '2022　AMD 3D V-Cache', s: '快取 疊在 CPU 上', node: '7 奈米 疊 7 奈米', d: '最早量產的 SoIC 產品之一：64 MB 快取晶片疊在 CPU 上，L3 從 32 MB 變 96 MB。疊的是快取，最好做的一步。' },
+    { n: '2023 MI300', y: '2023　AMD MI300', s: '運算 疊在 I/O 晶片上', node: '5 奈米 疊 6 奈米，再放上 CoWoS', d: '8 顆運算晶片（5 奈米）疊在 4 顆 I/O 晶片（6 奈米）上，整組再放上 CoWoS：3D 和 2.5D 一起用。一顆封裝約二十顆晶片，每顆疊上去前都要先測是好的（KGD）。', go: 'x3d' },
+    { n: '2029 A14 疊 A14', y: '2029　A14 疊 A14（規劃）', s: '最先進 疊 最先進', node: '接點密度是 N2 疊 N2 的 1.8 倍', d: '台積電規劃：兩顆最先進的 A14 邏輯晶片直接疊。不再只是快取或 I/O，而是運算疊運算，對準和散熱都更難。' }
   ];
+  function soGen(c, w, h, sel, t) {
+    const cw = (w - 20) / 3, base = h - 150, u = U.clamp((base - 90) / 100, 1, 2.6); // u：高度放大倍數
+    const hbLine = (x, y, wd) => { c.fillStyle = 'rgba(201,121,59,.35)'; c.fillRect(x, y - 2, wd, 4); for (let q = 4; q < wd - 2; q += 5) { c.fillStyle = '#c9793b'; c.fillRect(x + q, y - 2, 2.4, 4); } };
+    const blk = (x, y, wd, ht, col, lab, lc) => { c.fillStyle = col; c.fillRect(x, y, wd, ht); c.strokeStyle = 'rgba(20,30,45,.35)'; c.lineWidth = 1; c.strokeRect(x, y, wd, ht); if (lab) U.txt(c, lab, x + wd / 2, y + ht / 2 + 5, { align: 'center', size: 13, w: 700, color: lc || '#17202b' }); };
+    GEN.forEach((g, i) => {
+      const x0 = 10 + i * cw, iw = cw - 34, cx = x0 + cw / 2, on = i === sel;
+      c.save(); c.globalAlpha = on ? 1 : .5;
+      if (on) { c.fillStyle = '#eef3fb'; c.strokeStyle = '#1f4fb5'; c.lineWidth = 2; U.rrect(c, x0 + 4, 8, cw - 8, h - 58, 8); c.fill(); c.stroke(); }
+      U.txt(c, g.y, cx, 36, { align: 'center', size: 15, w: 700, color: '#17202b' });
+      const L = cx - iw / 2;
+      if (i === 0) {
+        blk(L, base - 40 * u, iw, 40 * u, '#9fb5e3', 'CPU（核心＋32 MB 快取）');
+        blk(L + iw * 0.05, base - 72 * u, iw * 0.25, 30 * u, '#c9ced6'); blk(L + iw * 0.7, base - 72 * u, iw * 0.25, 30 * u, '#c9ced6');
+        blk(L + iw * 0.3, base - 72 * u, iw * 0.4, 30 * u, '#f2cf8f', '64 MB 快取');
+        hbLine(L + iw * 0.05, base - 41 * u, iw * 0.9);
+        U.txt(c, '兩側是補平用的矽', cx, base - 84 * u, { align: 'center', size: 12, color: '#6a7888' });
+      } else if (i === 1) {
+        blk(L, base - 16 * u, iw, 16 * u, '#a9bcd0', '矽中介層');
+        [0, 1].forEach(k => { const hx = k ? L + iw * 0.82 : L, hw = iw * 0.18; for (let q = 0; q < 6; q++) blk(hx + 2, base - 16 * u - (q + 1) * 10 * u, hw - 4, 10 * u, q % 2 ? '#e6bd70' : '#f2cf8f'); });
+        U.txt(c, 'HBM', L + iw * 0.09, base - 84 * u, { align: 'center', size: 12.5, w: 700, color: '#8a5a12' }); U.txt(c, 'HBM', L + iw * 0.91, base - 84 * u, { align: 'center', size: 12.5, w: 700, color: '#8a5a12' });
+        blk(L + iw * 0.22, base - 42 * u, iw * 0.56, 24 * u, '#b7c3d6', 'I/O 晶片');
+        blk(L + iw * 0.24, base - 70 * u, iw * 0.25, 26 * u, '#1f4fb5', '運算', '#fff'); blk(L + iw * 0.51, base - 70 * u, iw * 0.25, 26 * u, '#1f4fb5', '運算', '#fff');
+        hbLine(L + iw * 0.24, base - 43 * u, iw * 0.52);
+        U.tag(c, '3D', L + iw * 0.5, base - 92 * u, { align: 'center', size: 13, color: '#b3541e' }); U.tag(c, '2.5D', L + iw * 0.5, base + 20, { align: 'center', size: 13, color: '#1f4fb5' });
+      } else {
+        blk(L + iw * 0.1, base - 40 * u, iw * 0.8, 40 * u, '#1f4fb5', 'A14 邏輯', '#fff');
+        blk(L + iw * 0.1, base - 82 * u, iw * 0.8, 40 * u, '#1f4fb5', 'A14 邏輯', '#fff');
+        hbLine(L + iw * 0.1, base - 41 * u, iw * 0.8);
+      }
+      // 接合面上的資料流
+      const yy = i === 1 ? base - 43 * u : base - 41 * u, n = 6;
+      for (let q = 0; q < n; q++) { const f = (t * 0.8 + q / n) % 1, xx = (i === 1 ? L + iw * 0.27 : L + iw * 0.15) + q * (i === 1 ? iw * 0.46 : iw * 0.7) / (n - 1); U.dot(c, xx, yy - 10 * u + 20 * u * f, 3, '#e8590c'); }
+      U.txt(c, g.s, cx, base + 52, { align: 'center', size: 16, w: 700, color: on ? '#1f4fb5' : '#17202b' });
+      U.txt(c, g.node, cx, base + 74, { align: 'center', size: 13, color: '#3e4b5b' });
+      c.restore();
+    });
+    const ay = h - 22; c.strokeStyle = '#b3541e'; c.lineWidth = 2; U.arrow(c, 40, ay, w - 40, ay, '#b3541e', 2);
+    U.tag(c, '疊的東西越來越「核心」：快取 → 運算 → 兩顆最先進的邏輯', w / 2, ay - 2, { align: 'center', size: 14, color: '#b3541e' });
+  }
   A({
-    id: 'soic', part: 3, minutes: 3.6, short: 'SoIC：台積電的 3D 堆疊', eyebrow: EP, badge: '新技術',
+    id: 'soic', part: 3, minutes: 3.5, short: 'SoIC：台積電的 3D 堆疊', eyebrow: EP, badge: '新技術', map: { set: '3d', at: 'soic' },
     title: 'SoIC 系統整合晶片：晶片直接疊晶片', en: 'System on Integrated Chips',
-    thesis: 'SoIC（System on Integrated Chips，系統整合晶片）是台積電把<b>混合鍵合做成產品</b>的 3D 堆疊平台：兩顆晶片不用微凸塊，直接疊在一起。① 看同樣一小塊面積裡，<b>上下能接的線多了幾十倍</b>；② 看最有名的實例：<b>AMD 3D V-Cache</b>。',
+    thesis: 'SoIC（System on Integrated Chips，系統整合晶片）是台積電把<b>混合鍵合做成產品</b>的 3D 堆疊平台。① 回答 3DIC 開頭的問題：快取不縮又想加大，就<b>另外做一片疊上來，快取變 3 倍</b>；② 看三代產品：<b>快取疊 CPU → 運算疊 I/O → 最先進疊最先進</b>。',
     render: () => `<div class="s-body">
-      <div class="col"><div class="controls">${U.seg('so-t', ['① 接點有多密', '② 實例：AMD 3D V-Cache'], 0)}<span id="so-pw">${U.seg('so-p', PITCH.map(x => x.n), 1)}</span></div>
-        <div id="so-p0" style="display:flex;flex-direction:column;flex:1;min-height:0">${U.figHTML('so-cv', '左：兩顆晶片疊起來（剖面）　右：0.2 × 0.2 mm 範圍內的接點（上視）', '')}</div>
-        <div id="so-p1" hidden style="display:flex;flex-direction:column;flex:1;min-height:0">${U.figHTML('so-vc', '上：AMD 3D V-Cache 結構（自繪示意圖）　下：CPU 和快取之間的路', '')}</div></div>
+      <div class="col"><div class="controls">${U.seg('so-t', ['① 快取疊上去：3D V-Cache', '② 三代產品：疊什麼在什麼上'], 0)}</div>
+        <div id="so-p0" style="display:flex;flex-direction:column;flex:1;min-height:0">${U.figHTML('so-vc', '上：AMD 3D V-Cache 結構（自繪示意圖）　下：CPU 和快取之間的路', '')}</div>
+        <div id="so-p1" hidden style="display:flex;flex-direction:column;flex:1;min-height:0">${U.figHTML('so-cv', '三代 SoIC 產品（示意，點圖或按下面按鈕）', '示意')}<div class="controls">${U.seg('so-g', GEN.map(x => x.n), 1)}</div></div></div>
       ${U.side({
-        top: `<div class="card alt" id="so-why2" hidden><h4>為什麼 CPU 需要它？</h4><p style="font-size:16px">CPU 每算一步都要跟<b>快取</b>拿資料。快取不夠大，就得跑去更遠、更慢的記憶體拿，<b>中間那條路就成了瓶頸</b>，核心再快也在空等。<br>3D V-Cache 用 SoIC 把一塊 64 MB 快取直接疊在 CPU 上：L3 快取從 32 MB 變 96 MB，上下只隔幾微米、頻寬約 2 TB/s。AMD 宣稱 5800X3D 遊戲平均比 5900X 快約 15%。圖是第一代（Zen 3）結構，最新一代改把快取放在下面。</p></div><div class="card alt" id="so-why1"><h4>為什麼要做 SoIC？</h4><p style="font-size:16px"><b>① 距離最短</b>：上下只差幾微米，接點又密，傳資料更快、更省電<br><b>② 拆開做再疊</b>：例如 MI300 的 I/O 晶片用 6 奈米、運算晶片用 5 奈米，分開做良率更好<br><b>③ 省面積</b>：往上疊，不用攤平佔地；疊好還能再放上 CoWoS</p></div><div class="fact"><div class="v" id="so-n">—</div><div class="d" id="so-d">每平方毫米的上下接點數</div></div>`,
-        extra: `<table class="t" style="font-size:16px"><tbody>
-          <tr><td><b>AMD 3D V-Cache</b></td><td>快取晶片疊在 CPU 上</td></tr>
-          <tr><td><b>AMD MI300</b></td><td>運算晶片疊在 I/O 晶片上，再放上 CoWoS</td></tr>
-          <tr><td><b>A14 疊 A14</b></td><td>2029 年，接點密度是 N2 疊 N2 的 1.8 倍</td></tr></tbody></table>`,
+        top: `<div class="card key"><h4 id="so-h"></h4><div class="bigword" id="so-b"></div><p id="so-tx" style="font-size:16px;margin:4px 0 6px"></p><button class="btn primary" id="so-go" type="button" hidden></button></div>`,
+        meas: '量產時每一片都要量：<b>上下對準偏多少、哪裡有空洞</b>，畫成整片的地圖，回饋給接合機台修下一批（像第九章的 APC）',
         analogy: { icon: 'stairs', t: '比喻', p: '兩棟樓之間只搭幾座天橋（微凸塊），改成上下兩層樓、每隔幾步就有一個樓梯口（SoIC）。' }
       })}</div>`,
     init(el, ctx) {
-      const { c, w, h } = U.canvas(U.$(el, '#so-cv'));
-      let k = 1, an = 0, tab = 0, vc = null;
-      // 右上大數字：① 跟著間距按鈕；② V-Cache 固定是 SoIC 9 µm
-      function showN(i, vcache) {
-        const x = PITCH[i], n = Math.round((1000 / x.p) ** 2);
-        U.$(el, '#so-n').textContent = n.toLocaleString() + ' 個';
-        U.$(el, '#so-d').textContent = vcache ? `V-Cache 用 SoIC 9 µm：每平方毫米的上下接點數，約微凸塊的 ${Math.round(n / 625)} 倍` : `每平方毫米的上下接點數（${x.y}）${i ? `，約微凸塊的 ${Math.round(n / 625)} 倍` : ''}`;
-      }
+      let tab = 0, g = 1, vc = null, pc = null;
+      const H = U.$(el, '#so-h'), B = U.$(el, '#so-b'), TX = U.$(el, '#so-tx'), GO = U.$(el, '#so-go');
+      const say = () => {
+        GO.hidden = true;
+        if (tab === 0) { H.textContent = '3DIC 開頭留的問題：快取不縮，又想加大'; B.textContent = '另外做一片，疊上來：32 → 96 MB'; TX.innerHTML = 'CPU 每算一步都要跟<b>快取</b>拿資料；快取不夠，就得去更遠、更慢的記憶體拿，核心再快也在空等。3D V-Cache 用 SoIC 把 64 MB 快取疊在 CPU 上：上下只隔幾微米、頻寬約 2 TB/s。AMD 宣稱 5800X3D 遊戲平均比 5900X 快約 15%。'; }
+        else { const x = GEN[g], to = x.go ? Deck.slides.findIndex(s => s.id === x.go) : -1; H.textContent = x.y; B.textContent = x.s; TX.textContent = x.d; if (to >= 0) { GO.hidden = false; GO.textContent = `→ 回到「3D 拆開看」（第 ${to + 1} 頁）`; GO.onclick = () => Deck.goId(x.go); } }
+      };
       U.onSeg(el, 'so-t', i => {
-        tab = i; U.$(el, '#so-p0').hidden = i !== 0; U.$(el, '#so-p1').hidden = i !== 1; U.$(el, '#so-pw').hidden = i !== 0;
-        U.$(el, '#so-why1').hidden = i !== 0; U.$(el, '#so-why2').hidden = i !== 1;
-        if (i === 1 && !vc) vc = U.canvas(U.$(el, '#so-vc'));
-        showN(i === 1 ? 1 : k, i === 1);
+        tab = i; U.$(el, '#so-p0').hidden = i !== 0; U.$(el, '#so-p1').hidden = i !== 1;
+        if (i === 0 && !vc) vc = U.canvas(U.$(el, '#so-vc'));
+        if (i === 1 && !pc) { const cv = U.$(el, '#so-cv'); pc = U.canvas(cv); cv.style.cursor = 'pointer'; cv.addEventListener('click', e => { const r = cv.getBoundingClientRect(); seg.set(U.clamp(Math.floor((e.clientX - r.left) / r.width * 3), 0, 2)); }); }
+        say();
       });
-      // ② AMD 3D V-Cache：自繪結構剖面（依公開資料）＋「去遠方記憶體 vs 疊上去」
+      const seg = U.onSeg(el, 'so-g', i => { g = i; say(); });
+      ctx.raf((dt, t) => { if (tab === 1 && pc) { pc.c.clearRect(0, 0, pc.w, pc.h); soGen(pc.c, pc.w, pc.h, g, t); } });
+      // ① AMD 3D V-Cache：自繪結構剖面（依公開資料）＋「去遠方記憶體 vs 疊上去」
       ctx.raf((dt, t) => {
-        if (tab !== 1 || !vc) return;
+        if (tab !== 0 || !vc) return;
         const { c, w, h } = vc; c.clearRect(0, 0, w, h);
         const iw = w * 0.72, ih = iw * 455 / 1000, ix = 4, iy = 14;
         // 剖面示意：下層 CPU 晶片（核心＋原本的 L3），上層正中間疊 64 MB 快取晶片，兩側墊結構矽；中間是混合鍵合，矽穿孔把上下接通
@@ -86,50 +123,19 @@
         for (let q = 0; q < 14; q++) { const x = bx + bw * 0.22 + q * bw * 0.56 / 13; c.fillStyle = '#c9793b'; c.fillRect(x - 1.5, by + 46, 3, 6); flowDot(x, by + 46, x, by + 54, 1, 1.5 + (q % 3) * 0.2, '#1f7a4d'); }
         U.txt(c, '上下只隔幾微米、頻寬約 2 TB/s', rx + rw / 2, by + 118, { align: 'center', size: 15, color: '#1f7a4d' });
       });
-      U.onSeg(el, 'so-p', i => { k = i; an = U.reduced() ? 1 : 0; showN(i, false); });
-      ctx.raf(dt => {
-        an = Math.min(1, an + dt * 1.5);
-        c.clearRect(0, 0, w, h);
-        const x = PITCH[k], lw = w * 0.44;
-        // 左：剖面
-        const L = 20, R = lw - 10, W = R - L, mid = h * 0.5;
-        U.box(c, 'si', L, mid + 24, W, h - mid - 60); U.txt(c, '下層晶片（例如運算晶片）', L + W / 2, h - 50, { align: 'center', size: 13, w: 600, color: '#17202b' });
-        const gap = k === 0 ? 24 : 0;
-        U.box(c, 'si', L + W * 0.15, 40, W * 0.7, mid - gap - 40); U.txt(c, '上層晶片（例如快取）', L + W / 2, 70, { align: 'center', size: 13, w: 600, color: '#17202b' });
-        const sc = W / 220, nP = Math.min(60, Math.floor(W * 0.7 / (x.p * sc * 1.6)));
-        for (let j = 0; j < nP; j++) {
-          const px = L + W * 0.15 + (j + 0.5) * (W * 0.7 / nP);
-          if (k === 0) { c.fillStyle = '#9aa1a9'; c.beginPath(); c.ellipse(px, mid + 12 - gap / 2 + 12, Math.min(9, W * 0.35 / nP), 12, 0, 0, 7); c.fill(); }
-          else { const pw = Math.max(1.5, W * 0.7 / nP * 0.45); U.box(c, 'cu', px - pw / 2, mid - 10, pw, 34, { stroke: false }); }
-        }
-        if (k > 0) { c.fillStyle = 'rgba(241,227,168,.55)'; c.fillRect(L + W * 0.15, mid - 10, W * 0.7, 34); }
-        U.tag(c, k === 0 ? '微凸塊：中間留縫、再填膠' : '銅墊直接接銅墊（混合鍵合）', L + W / 2, mid + 52 + (k === 0 ? 10 : 0), { align: 'center', size: 13, color: k === 0 ? '#6a7888' : '#b3541e' });
-        // 右：上視接點
-        const gx = lw + 30, gs = Math.min(w - gx - 20, h - 70), gy = 30, win = 200; // 200 µm 見方
-        c.fillStyle = '#e8edf3'; c.fillRect(gx, gy, gs, gs); c.strokeStyle = '#9aa8b8'; c.strokeRect(gx, gy, gs, gs);
-        const n = Math.floor(win / x.p), cell = gs / n, r = Math.max(0.8, cell * 0.28);
-        const show = Math.ceil(an * n);
-        c.fillStyle = x.c;
-        for (let a = 0; a < show; a++) for (let b = 0; b < n; b++) { c.beginPath(); c.arc(gx + (b + 0.5) * cell, gy + (a + 0.5) * cell, r, 0, 7); c.fill(); }
-        U.txt(c, `間距 ${x.p} µm：這一小格裡有 ${(n * n).toLocaleString()} 個接點`, gx + gs / 2, gy + gs + 26, { align: 'center', size: 15, w: 700, color: '#17202b' });
-      });
     },
-    notes: `【可略】時間緊時，第二個分頁（3D V-Cache）只講結論：快取從 32 MB 變 96 MB，遊戲快約 15%。
+    notes: `【可略】時間緊時，第二個分頁（三代產品）只講一句：疊的東西越來越核心，MI300 就是前面拆開看的那一顆。
 
-上一頁講了混合鍵合怎麼做，這一頁看台積電把它做成的產品：SoIC，全名是 System on Integrated Chips，系統整合晶片。
+上一頁講了混合鍵合怎麼做，這一頁看台積電把它做成的產品：SoIC，全名是 System on Integrated Chips，系統整合晶片。兩個分頁。
 
-為什麼要做？好處就是前面說的：拆開做、良率好，疊起來距離最短，右上角整理了三點。在廚房比喻裡，它就是疊在主廚頭頂的層架。
+第一個分頁，回答 3DIC 開頭留的問題：快取不再縮小，又想加大三倍，全做在同一顆又大又貴，怎麼辦？答案是另外做一片快取，疊上來。最有名的例子是 AMD 的 3D V-Cache。先講為什麼 CPU 需要大快取：CPU 每算一步，都要跟快取拿資料；快取就是放在 CPU 旁邊、最快的小倉庫。快取不夠大，資料就得去更遠、更慢的記憶體拿，中間那條路就成了瓶頸，核心再快也只能空等。
 
-SoIC 就是把兩顆晶片直接疊在一起，中間不用微凸塊，用混合鍵合銅對銅接起來。左邊是剖面，右邊是 0.2 毫米見方的一小塊，從上面看有多少接點。
+上面是依 AMD 公開資料畫的剖面示意：底下是 CPU 晶片，兩側是 CPU 核心、中間是原本的 32 MB 快取；上面橘色那一片，就是用 SoIC 疊上去的 64 MB 快取晶片，剛好蓋在原本的快取正上方，兩側墊上結構矽讓表面一樣高、幫忙散熱；上下靠矽穿孔和混合鍵合接通。下面比一比：快取不夠時要去遠方的記憶體拿，路長又慢；疊上去之後，上下只隔幾微米、頻寬大約每秒 2 TB，L3 快取從 32 MB 變成 96 MB，變 3 倍，晶片面積卻不用變大。AMD 宣稱 5800X3D 玩遊戲平均比 5900X 快大約 15%。這張圖是第一代 Zen 3 的結構；最新一代把快取改放在 CPU 下面，原理一樣。這就是 SoIC 最直接的好處：把最常用的資料，放在離 CPU 最近的地方。
 
-跟微凸塊比多密，上一頁已經比過了。這裡看台積電把間距一路往下推的路線：2022 年量產 9 微米，也就是 AMD 3D V-Cache 那一代；2025 年起 6 微米；2029 年目標 4.5 微米。按按看，接點一格比一格密。
+第二個分頁，三代產品，看疊的是什麼。按下面三個按鈕，或直接點圖。2022 年 3D V-Cache：快取疊在 CPU 上，疊的是快取，最好做的一步。2023 年 AMD MI300：8 顆運算晶片疊在 4 顆 I/O 晶片上，整組再放上 CoWoS，3D 和 2.5D 一起用；就是前面「3D 拆開看」那一顆，按右邊的按鈕可以跳回去。在 2.5D 拆開看那頁的廚房比喻裡，疊上去的晶片就是主廚頭頂的層架。一顆 MI300 封裝裡有二十顆左右的晶片，一顆壞就整顆報廢，所以每顆疊上去前都要先測、確認是好晶片，就是這一章第一頁講過的 Known Good Die。台積電規劃 2029 年做 A14 疊 A14：兩顆最先進的邏輯晶片直接疊，接點密度是 N2 疊 N2 的 1.8 倍。疊的東西越來越核心：快取、運算，到兩顆最先進的邏輯；對準和散熱也越來越難。
 
-實際產品：AMD 的 3D V-Cache 處理器把快取疊在 CPU 上；AMD MI300 把運算晶片疊在 I/O 晶片上，再整組放上 CoWoS，3D 和 2.5D 一起用。台積電也宣布 2029 年要做 A14 疊 A14，接點密度是 N2 疊 N2 的 1.8 倍。
+右邊的「這裡要量什麼」：量產時每一片都要量上下對準偏多少、哪裡有空洞，畫成整片的地圖回饋給接合機台，就像第九章的 APC。
 
-切到第二個分頁，看最有名的實例：AMD 的 3D V-Cache。先講為什麼需要它。CPU 每算一步，都要跟快取拿資料；快取就是放在 CPU 旁邊、最快的小倉庫。快取不夠大，資料就得去更遠、更慢的記憶體拿，中間那條路就成了瓶頸，核心再快也只能空等。就像廚師手很快，但每道菜都要跑去遠方的倉庫拿食材。
-
-上面是依 AMD 公開資料畫的剖面示意：底下是 CPU 晶片，兩側是 CPU 核心、中間是原本的 32 MB 快取；上面橘色那一片，就是用 SoIC 疊上去的 64 MB 快取晶片，剛好蓋在原本的快取正上方，兩側墊上結構矽讓表面一樣高、幫忙散熱；上下靠矽穿孔和混合鍵合接通。下面比一比：快取不夠時要去遠方的記憶體拿，路長又慢；疊上去之後，上下只隔幾微米、頻寬大約每秒 2 TB，L3 快取從 32 MB 變成 96 MB。AMD 宣稱 5800X3D 玩遊戲平均比 5900X 快大約 15%。這張圖是第一代 Zen 3 的結構；最新一代把快取改放在 CPU 下面，原理一樣。這就是 SoIC 最直接的好處：把最常用的資料，放在離 CPU 最近的地方。
-
-最後收一下前面的 2.5D：SoIC 不是 CoWoS 的競爭對手，而是疊在上面一起用。右邊表格第二列的 AMD MI300，就是運算晶片用 SoIC 疊在 I/O 晶片上，整組再放上 CoWoS，3D 和 2.5D 一起用。一顆 MI300 封裝裡有二十顆左右的晶片（運算、I/O、HBM 加起來），一顆壞就整顆報廢，所以每顆疊上去前都要先測、確認是好晶片，就是這一章第一頁講過的 Known Good Die。疊起來之後最大的難題是散熱，還有怎麼一起設計、怎麼測，接下來三頁深入看，時間緊可以略過。`
+怎麼疊看到這裡。右上角的小地圖走到右半邊：疊起來要付出什麼。先看熱，再看設計與測試，最後一頁小結；熱和設計測試這兩頁時間緊可以略過，但各有一句必講，小結也要講。`
   });
 })();
